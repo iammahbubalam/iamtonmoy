@@ -1,0 +1,23 @@
+# Build outputs and binaries
+/bin/
+/dist/
+/build/
+/target/
+/tmp/
+*.exe
+*.out
+*.test
+*.prof
+
+# Dependencies and virtual environments
+/vendor/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment files and logs
+.env*
+!.env.example
+*.log
+

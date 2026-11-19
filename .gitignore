@@ -1,0 +1,30 @@
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# AI tooling and browser test artifacts
+.playwright-mcp/
+.claude/
+.cursor/
+.gemini/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+tmp/
+
+# Duplicate root scratch assets (canonical copies live under web/)
+/mahbub.png
+/main.pdf
+
