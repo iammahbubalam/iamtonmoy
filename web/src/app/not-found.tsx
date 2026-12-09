@@ -1,28 +1,14 @@
 import Link from "next/link";
-import { Header } from "@/components/header";
-import { PageIntro } from "@/components/page-intro";
 
 export default function NotFound() {
   return (
-    <>
-      <Header />
-      <main id="main">
-        <PageIntro title="Page not found">
-          <p className="text-mute">
-            That route does not exist or may have moved. You can head back home or browse the seven engineering case
-            studies.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4 pt-2">
-            <Link href="/" className="btn bg-ink text-paper hover:bg-ink/85">
-              Back to home
-            </Link>
-            <Link href="/work" className="btn border border-ink hover:bg-ink hover:text-paper">
-              Browse all work
-            </Link>
-          </div>
-        </PageIntro>
-      </main>
-    </>
+    <main id="main" className="wrap pb-24 pt-16 md:pb-32 md:pt-24">
+      <p className="t-meta">404</p>
+      <h1 className="t-h1 mt-2">This page is not part of the story</h1>
+      <p className="t-lead mt-4 max-w-[32rem]">The address may have changed. Start from the beginning.</p>
+      <Link href="/" className="btn btn-primary mt-8">
+        Back to the beginning
+      </Link>
+    </main>
   );
 }
-

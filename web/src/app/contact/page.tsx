@@ -1,22 +1,79 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/header";
-import { Contact } from "@/components/contact";
-import { pageMetadata } from "@/content/site";
+import { ContactForm } from "@/components/contact-form";
+import { ArrowUpRight } from "@/components/icons";
+import { projectSteps, site } from "@/content/profile";
 
-export const metadata: Metadata = pageMetadata({
+export const metadata: Metadata = {
   title: "Start a project",
-  description:
-    "Reach out to Mahbub Alam to build a distributed backend, AI platform, or discuss a senior engineering role.",
-  path: "/contact",
-});
+  description: "Send a brief. Projects are scoped, built and run through Agnos Limited.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (
-    <>
-      <Header onDark current="/contact" />
-      <main id="main">
-        <Contact />
-      </main>
-    </>
+    <main id="main" className="wrap pb-16 pt-10 md:pb-24 md:pt-16">
+      <h1 className="t-h1">Start a project</h1>
+      <p className="t-lead mt-4 max-w-[36rem]">
+        Tell me what you are building. I read every brief myself and reply with an honest read on scope and fit.
+      </p>
+
+      <div className="mt-10 grid gap-8 md:mt-12 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-7">
+          <ContactForm />
+        </div>
+
+        <aside className="space-y-8 lg:col-span-5">
+          <div>
+            <h2 className="t-h3">What happens next</h2>
+            <ol className="mt-4 space-y-4">
+              {projectSteps.map((s, i) => (
+                <li key={s.title} className="flex gap-4">
+                  <span className="t-num grid size-7 flex-none place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="block font-medium">{s.title}</span>
+                    <span className="t-meta block">{s.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="border-t border-line pt-8">
+            <h2 className="t-h3">Or reach me directly</h2>
+            <ul className="mt-4 space-y-2 text-[0.9375rem]">
+              <li>
+                <a href={`mailto:${site.email}`} className="link">
+                  {site.email}
+                </a>
+              </li>
+              <li>
+                <a href={`tel:${site.phoneHref}`} className="link">
+                  {site.phone}
+                </a>
+              </li>
+            </ul>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {site.socials.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} target="_blank" rel="noopener me" className="btn btn-secondary h-9 px-3.5 text-sm">
+                    {s.label}
+                    <ArrowUpRight />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="t-meta mt-5">
+              Projects are delivered through{" "}
+              <a href={site.agnos} target="_blank" rel="noopener" className="link">
+                Agnos Limited
+              </a>
+              .
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
   );
 }

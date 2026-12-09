@@ -1,79 +1,61 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Martian_Mono } from "next/font/google";
-import { Footer } from "@/components/footer";
-import { person, siteUrl } from "@/content/site";
+import { Mona_Sans } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { intro, site } from "@/content/profile";
 import "./globals.css";
 
-const archivo = Archivo({
+const mona = Mona_Sans({
   subsets: ["latin"],
   axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-mona",
   display: "swap",
 });
 
-const martian = Martian_Mono({
-  subsets: ["latin"],
-  variable: "--font-martian",
-  display: "swap",
-  preload: false,
-});
-
-const title = "Mahbub Alam: engineer, founder, AI researcher";
-const description =
-  "I design distributed backends, operate the cloud infrastructure beneath them, and publish AI research. Co-founder of ZenDevz, founder of Agnos Limited, co-first author at ACL 2026.";
+const title = `${site.name}: ${site.role.toLowerCase()}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: { default: title, template: "%s | Mahbub Alam" },
-  description,
-  authors: [{ name: person.name, url: siteUrl }],
-  openGraph: {
-    type: "profile",
-    title,
-    description,
-    siteName: "Mahbub Alam",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    creator: "@iammahbubalam",
-  },
+  metadataBase: new URL(site.url),
+  title: { default: title, template: `%s | ${site.name}` },
+  description: `${intro} Founder of Agnos Limited, co-founder of ZenDevz, co-first author at ACL 2026.`,
+  authors: [{ name: site.fullName, url: site.url }],
+  openGraph: { type: "profile", siteName: site.name, locale: "en_US" },
+  twitter: { card: "summary_large_image", creator: "@iammahbubalam" },
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#bbbcc0" };
+export const viewport: Viewport = { themeColor: "#f4f5f2" };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: person.name,
-  alternateName: person.shortName,
-  url: siteUrl,
-  email: person.email,
-  jobTitle: "Software engineer, founder, and AI researcher",
+  name: site.fullName,
+  alternateName: site.name,
+  url: site.url,
+  email: site.email,
+  jobTitle: site.role,
   address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "United International University" },
   worksFor: [
-    { "@type": "Organization", name: "ZenDevz", url: person.zendevz },
-    { "@type": "Organization", name: "Agnos Limited", url: person.agnos },
+    { "@type": "Organization", name: "Agnos Limited", url: site.agnos },
+    { "@type": "Organization", name: "ZenDevz", url: site.zendevz },
   ],
-  sameAs: person.socials.map((s) => s.href),
+  sameAs: site.socials.map((s) => s.href),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${martian.variable} antialiased`}>
-      <body>
+    <html lang="en" data-scroll-behavior="smooth" className={`${mona.variable} antialiased`}>
+      <body className="min-h-svh">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>
+        <SiteHeader />
         {children}
-        <Footer />
+        <SiteFooter />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

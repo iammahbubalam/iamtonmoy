@@ -1,0 +1,139 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import portrait from "@/assets/mahbub.png";
+import { PartHeader } from "@/components/part-header";
+import { Section } from "@/components/section";
+import { NextPart } from "@/components/next-part";
+import { ArrowRight, ArrowUpRight, Download } from "@/components/icons";
+import { bio, education, partOf, principles, roleHref, roles, site } from "@/content/profile";
+
+const part = partOf("person");
+
+export const metadata: Metadata = {
+  title: "About",
+  description: `${site.name}: ${site.role.toLowerCase()} in Dhaka. Every role with its dates, education, and how I work.`,
+  alternates: { canonical: part.href },
+};
+
+export default function PersonPage() {
+  return (
+    <main id="main">
+      <PartHeader id="person" />
+
+      <Section id="story" title="The story">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-10">
+          <div className="overflow-hidden rounded-[18px] bg-portrait md:col-span-5">
+            <Image
+              src={portrait}
+              alt={`Portrait of ${site.name}`}
+              placeholder="blur"
+              sizes="(min-width: 768px) 440px, 100vw"
+              className="aspect-[4/5] w-full object-cover object-[50%_30%]"
+            />
+          </div>
+          <div className="md:col-span-7 md:pt-2">
+            <div className="max-w-[36rem] space-y-5 text-lg leading-relaxed text-ink-2">
+              {bio.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
+            <div className="mt-8 flex flex-wrap gap-2.5">
+              <a href={site.cv} download className="btn btn-primary">
+                <Download />
+                Download CV
+              </a>
+              <Link href="/contact" className="btn btn-secondary">
+                Get in touch
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="record" title="The record" meta="Every role, with its dates. Each one is told in full in its part.">
+        <ol className="panel divide-y divide-line overflow-hidden">
+          {roles.map((r) => (
+            <li key={r.id}>
+              <Link
+                href={roleHref(r) as `/${string}`}
+                className="group grid gap-x-8 gap-y-1 p-5 transition-colors hover:bg-[#fafbf9] md:grid-cols-[12rem_minmax(0,1fr)_auto] md:items-center md:px-6"
+              >
+                <span className="t-meta t-num flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={r.current ? "live" : "size-2 flex-none rounded-full bg-line-2"}
+                  />
+                  {r.when}
+                </span>
+                <span>
+                  <span className="block font-semibold">{r.title}</span>
+                  <span className="block text-[0.9375rem] text-ink-2">{r.org}</span>
+                </span>
+                <span className="mt-2 flex items-center gap-1.5 text-sm text-ink-3 group-hover:text-ink md:mt-0">
+                  Part {partOf(r.part).n}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="education" title="Education">
+        <div className="panel grid gap-6 p-6 md:grid-cols-12 md:p-8">
+          <div className="md:col-span-6">
+            <p className="font-semibold">{education.degree}</p>
+            <p className="mt-1 text-ink-2">{education.school}</p>
+            <p className="t-meta t-num mt-1">Graduated {education.year}</p>
+          </div>
+          <ul className="space-y-2 md:col-span-6">
+            {education.details.map((d) => (
+              <li key={d} className="flex gap-3 text-[0.9375rem]">
+                <span aria-hidden="true" className="mt-[0.6rem] size-1.5 flex-none rounded-full bg-brand" />
+                {d}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <Section id="how" title="How I work">
+        <ul className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
+          {principles.map((p) => (
+            <li key={p.title} className="bg-surface">
+              <Link href={p.href} className="group flex h-full flex-col p-6 transition-colors hover:bg-[#fafbf9]">
+                <p className="font-semibold">{p.title}</p>
+                <p className="t-meta mt-1">{p.text}</p>
+                <span className="mt-6 flex items-center gap-1.5 text-sm font-medium text-brand md:mt-auto md:pt-6">
+                  See it in practice
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="elsewhere" title="Elsewhere">
+        <ul className="flex flex-wrap gap-2.5">
+          <li>
+            <a href={`mailto:${site.email}`} className="btn btn-secondary">
+              {site.email}
+            </a>
+          </li>
+          {site.socials.map((s) => (
+            <li key={s.label}>
+              <a href={s.href} target="_blank" rel="noopener me" className="btn btn-secondary">
+                {s.label}
+                <ArrowUpRight />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <NextPart after="person" />
+    </main>
+  );
+}

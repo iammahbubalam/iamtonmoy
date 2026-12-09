@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { ArrowRight } from "@/components/icons";
+import { parts } from "@/content/profile";
+
+/** The whole story at a glance: four parts, everything in each one named. */
+export function PartsGrid() {
+  return (
+    <section aria-labelledby="parts-title" className="wrap pb-16 md:pb-24">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <h2 id="parts-title" className="t-h2">
+          The story, in four parts
+        </h2>
+        <p className="t-meta">Every company, system, paper and role.</p>
+      </div>
+
+      <ul className="mt-6 grid gap-px overflow-hidden rounded-[18px] border border-line bg-line md:mt-8 md:grid-cols-2">
+        {parts.map((p) => (
+          <li key={p.id} className="bg-surface">
+            <Link
+              href={p.href}
+              className="group flex h-full flex-col p-6 transition-colors hover:bg-[#fbfbfa] focus-visible:-outline-offset-2 md:min-h-[19rem] md:p-8"
+            >
+              <span className="flex items-center justify-between">
+                <span className="t-meta t-num">Part {p.n}</span>
+                <ArrowRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+              </span>
+              <h3 className="t-h2 mt-5 md:mt-8">{p.title}</h3>
+              <p className="mt-2 max-w-[28rem] text-ink-2">{p.lead}</p>
+              <span className="mt-6 block md:mt-auto md:pt-8">
+                <span className="t-num block text-sm font-semibold">{p.figure}</span>
+                <span className="mt-2.5 flex flex-wrap gap-1.5">
+                  {p.items.map((item) => (
+                    <span key={item} className="tag">
+                      {item}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
