@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/page-transition";
 import { PartHeader } from "@/components/part-header";
 import { Section } from "@/components/section";
 import { NextPart } from "@/components/next-part";
@@ -32,30 +33,32 @@ export default function ResearcherPage() {
   const review = papers.filter((p) => p.status === "Under review");
 
   return (
-    <main id="main">
-      <PartHeader id="researcher" />
+    <PageTransition>
+      <main id="main">
+        <PartHeader id="researcher" />
 
-      <Section id="areas" title="Research areas">
-        <ul className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
-          {themes.map((t) => (
-            <li key={t.title} className="bg-surface p-6">
-              <p className="font-medium">{t.title}</p>
-              <p className="t-meta mt-1">{t.text}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+        <Section id="areas" title="Research areas">
+          <ul className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
+            {themes.map((t) => (
+              <li key={t.title} className="bg-surface p-6">
+                <p className="font-medium">{t.title}</p>
+                <p className="t-meta mt-1">{t.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-      <Section id="published" title="Published">
-        <PaperList items={published} />
-      </Section>
+        <Section id="published" title="Published">
+          <PaperList items={published} />
+        </Section>
 
-      <Section id="review" title="Under review">
-        <PaperList items={review} />
-      </Section>
+        <Section id="review" title="Under review">
+          <PaperList items={review} />
+        </Section>
 
-      <NextPart after="researcher" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scholarly) }} />
-    </main>
+        <NextPart after="researcher" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scholarly) }} />
+      </main>
+    </PageTransition>
   );
 }

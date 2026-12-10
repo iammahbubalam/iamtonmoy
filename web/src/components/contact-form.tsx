@@ -6,7 +6,7 @@ import { site } from "@/content/profile";
 const needs = ["A project built", "A role on my team", "Something else"];
 
 const field =
-  "mt-1.5 block w-full rounded-[10px] border border-line-2 bg-surface px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-3 transition-colors focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand-soft";
+  "mt-1.5 block w-full rounded-[10px] border border-line-2 bg-surface px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-3 transition-colors focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent-soft";
 
 export function ContactForm() {
   const [draft, setDraft] = useState<{ subject: string; body: string; href: string } | null>(null);
@@ -55,7 +55,7 @@ export function ContactForm() {
             {needs.map((n, i) => (
               <label
                 key={n}
-                className="cursor-pointer rounded-full px-3.5 py-1.5 text-sm shadow-[inset_0_0_0_1px_var(--color-line-2)] transition-colors hover:shadow-[inset_0_0_0_1px_var(--color-ink-3)] has-checked:bg-brand has-checked:text-white has-checked:shadow-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+                className="cursor-pointer rounded-full px-3.5 py-1.5 text-sm shadow-[inset_0_0_0_1px_var(--color-line-2)] transition-colors hover:shadow-[inset_0_0_0_1px_var(--color-ink-3)] has-checked:bg-brand has-checked:text-white has-checked:shadow-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
               >
                 <input type="radio" name="need" value={n} defaultChecked={i === 0} className="sr-only" />
                 {n}
@@ -82,8 +82,8 @@ export function ContactForm() {
       </form>
 
       {draft && (
-        <div role="status" className="fade-in mt-6 rounded-[10px] bg-brand-soft p-4 text-sm">
-          <p className="font-medium text-brand">Your email is ready.</p>
+        <div role="status" className="rise-in mt-6 rounded-[10px] bg-brand-soft p-4 text-sm">
+          <p className="font-medium text-accent">Your email is ready.</p>
           <p className="mt-1 text-ink-2">If no email app opened, copy it and send it to {site.email}.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={copy} className="btn btn-secondary h-9 px-3.5 text-sm">

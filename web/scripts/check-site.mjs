@@ -18,8 +18,19 @@ async function html(route) {
   }
 }
 
+// Visible text: headings are split into one span per word for the first-load reveal.
+const visible = (html) => html.replace(/<[^>]+>/g, "");
+
 function expectAll(where, text, needles) {
-  for (const n of needles) if (!text.includes(n)) failures.push(`${where}: missing "${n}"`);
+  const shown = visible(text);
+  for (const n of needles) if (!text.includes(n) && !shown.includes(n)) failures.push(`${where}: missing "${n}"`);
+}
+
+/** The page's one <h1>, as a reader sees it. */
+function h1(text) {
+  const all = [...text.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+  if (all.length !== 1) return `(${all.length} h1 elements)`;
+  return visible(all[0][1]).replace(/\s+/g, " ").trim();
 }
 
 const systems = [
@@ -48,6 +59,13 @@ expectAll("/engineer", await html("/engineer"), ["The engineer", "Metamorphosis"
 expectAll("/researcher", await html("/researcher"), ["The researcher", ...venuesShort]);
 expectAll("/person", await html("/person"), ["The person", ...orgs, "United International University", "Download CV"]);
 expectAll("/contact", await html("/contact"), ["Start a project"]);
+
+// Each page reads as one heading, whole words with single spaces, after the reveal split.
+const headings = { "/founder": "The founder", "/engineer": "The engineer", "/researcher": "The researcher", "/person": "The person", "/contact": "Start a project", "/engineer/kommerz": "Kommerz", "/engineer/codex-intelligence": "Codex Intelligence", "/engineer/zendevz": "ZenDevz Cloud" };
+for (const [route, want] of Object.entries(headings)) {
+  const got = h1(await html(route));
+  if (got !== want) failures.push(`${route}: h1 reads "${got}", want "${want}"`);
+}
 expectAll("/engineer/zendevz", await html("/engineer/zendevz"), ["Zenager", "zctl", "Znet"]);
 for (const s of slugs) await html(`/engineer/${s}`);
 
@@ -71,6 +89,33 @@ for (const [route, highlight] of [
 for (const old of ["work", "zendevz", "publications", "experience", "about"]) {
   const entries = await readdir(root);
   if (entries.includes(`${old}.html`)) failures.push(`old route still prerendered: /${old}`);
+}
+
+// Dark mode: every page sets its theme before first paint and offers the switch.
+for (const route of ["/", "/founder", "/engineer", "/researcher", "/person", "/contact", "/engineer/zendevz"]) {
+  const page = await html(route);
+  if (!page.includes('localStorage.getItem("theme")')) failures.push(`${route}: no theme script in <head>`);
+  if (!page.includes('aria-label="Switch colour theme"')) failures.push(`${route}: no theme switch`);
+}
+
+// A dynamic page reads its params inside <Suspense>, never at the top: an async default export
+// ties the route's shell to one URL and raises Next's "URL data outside of Suspense" error in dev.
+{
+  const appDir = join(import.meta.dirname, "..", "src", "app");
+  const pages = [];
+  const scan = async (dir, dynamic) => {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) await scan(p, dynamic || /^\[.+\]$/.test(e.name));
+      else if (dynamic && e.name === "page.tsx") pages.push(p);
+    }
+  };
+  await scan(appDir, false);
+  for (const file of pages) {
+    const src = await readFile(file, "utf8");
+    if (/export\s+default\s+async\s+function/.test(src))
+      failures.push(`${file.slice(appDir.length)}: async page awaits params outside <Suspense>`);
+  }
 }
 
 // Banned copy and typographic tells, across every prerendered page.

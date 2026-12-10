@@ -1,5 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
+import { StoryLink } from "@/components/story-link";
+import { Morph } from "@/components/page-transition";
+import { PassArrow } from "@/components/icons";
 import { parts } from "@/content/profile";
 
 /** The whole story at a glance: four parts, everything in each one named. */
@@ -16,15 +17,20 @@ export function PartsGrid() {
       <ul className="mt-6 grid gap-px overflow-hidden rounded-[18px] border border-line bg-line md:mt-8 md:grid-cols-2">
         {parts.map((p) => (
           <li key={p.id} className="bg-surface">
-            <Link
+            <StoryLink
               href={p.href}
-              className="group flex h-full flex-col p-6 transition-colors hover:bg-[#fbfbfa] focus-visible:-outline-offset-2 md:min-h-[19rem] md:p-8"
+              data-light
+              className="group flex h-full flex-col p-6 transition-colors hover:bg-surface-2 focus-visible:-outline-offset-2 md:min-h-[19rem] md:p-8"
             >
               <span className="flex items-center justify-between">
                 <span className="t-meta t-num">Part {p.n}</span>
-                <ArrowRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+                <PassArrow className="size-4 text-ink-3 group-hover:text-ink" />
               </span>
-              <h3 className="t-h2 mt-5 md:mt-8">{p.title}</h3>
+              <h3 className="t-h2 mt-5 md:mt-8">
+                <Morph name={`part-${p.id}`}>
+                  <span className="inline-block">{p.title}</span>
+                </Morph>
+              </h3>
               <p className="mt-2 max-w-[28rem] text-ink-2">{p.lead}</p>
               <span className="mt-6 block md:mt-auto md:pt-8">
                 <span className="t-num block text-sm font-semibold">{p.figure}</span>
@@ -36,7 +42,7 @@ export function PartsGrid() {
                   ))}
                 </span>
               </span>
-            </Link>
+            </StoryLink>
           </li>
         ))}
       </ul>

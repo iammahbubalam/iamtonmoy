@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StoryLink } from "@/components/story-link";
 import { Mark } from "@/components/mark";
 import { parts, site } from "@/content/profile";
 
@@ -24,15 +24,15 @@ export function SiteFooter() {
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-[0.9375rem]">
             {parts.map((p) => (
               <li key={p.id}>
-                <Link href={p.href} className="text-ink-2 transition-colors hover:text-ink">
+                <StoryLink href={p.href} className="text-ink-2 transition-colors hover:text-ink">
                   {p.nav}
-                </Link>
+                </StoryLink>
               </li>
             ))}
             <li>
-              <Link href="/contact" className="text-ink-2 transition-colors hover:text-ink">
+              <StoryLink href="/contact" className="text-ink-2 transition-colors hover:text-ink">
                 Start a project
-              </Link>
+              </StoryLink>
             </li>
           </ul>
         </nav>

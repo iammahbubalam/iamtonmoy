@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@/components/icons";
+import { PassArrow } from "@/components/icons";
 import { liveSites } from "@/content/profile";
 
 export function LiveList() {
@@ -7,7 +7,7 @@ export function LiveList() {
       <div className="panel grid gap-6 p-6 md:grid-cols-12 md:gap-10 md:p-8">
         <div className="md:col-span-4">
           <h2 id="live-title" className="t-h3 flex items-center gap-2.5">
-            <span className="live" aria-hidden="true" />
+            <span className="live live-pulse" aria-hidden="true" />
             Live in production
           </h2>
           <p className="t-meta mt-2 max-w-[16rem]">Seven sites and platforms I built, running today.</p>
@@ -23,7 +23,7 @@ export function LiveList() {
               >
                 <span className="flex items-center gap-1.5 text-[0.9375rem] font-medium">
                   {s.domain}
-                  <ArrowUpRight className="size-3.5 text-ink-3 transition-colors group-hover:text-ink" />
+                  <PassArrow to="up-right" className="size-3.5 text-ink-3 transition-colors group-hover:text-ink" />
                 </span>
                 <span className="t-meta text-right">{s.what}</span>
               </a>

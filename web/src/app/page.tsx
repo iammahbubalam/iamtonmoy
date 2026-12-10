@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Hero } from "@/components/hero";
+import { PageTransition } from "@/components/page-transition";
+import { StoryLink } from "@/components/story-link";
 import { PartsGrid } from "@/components/parts-grid";
 import { LiveList } from "@/components/live-list";
 import { ZendevzDiagram } from "@/components/zendevz-diagram";
 import { Cta } from "@/components/cta";
-import { ArrowRight } from "@/components/icons";
+import { PassArrow } from "@/components/icons";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -13,30 +14,32 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main id="main">
-      <Hero />
-      <PartsGrid />
-      <LiveList />
+    <PageTransition>
+      <main id="main">
+        <Hero />
+        <PartsGrid />
+        <LiveList />
 
-      <section aria-labelledby="inside-title" className="wrap pb-16 md:pb-24">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div>
-            <h2 id="inside-title" className="t-h2">
-              Inside ZenDevz Cloud
-            </h2>
-            <p className="t-meta mt-2">Seven services turn spare machines into a cloud. Select any part.</p>
+        <section aria-labelledby="inside-title" className="wrap pb-16 md:pb-24">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div>
+              <h2 id="inside-title" className="t-h2">
+                Inside ZenDevz Cloud
+              </h2>
+              <p className="t-meta mt-2">Seven services turn spare machines into a cloud. Select any part.</p>
+            </div>
+            <StoryLink href="/engineer/zendevz" className="group flex items-center gap-1.5 text-[0.9375rem] font-medium">
+              Full architecture
+              <PassArrow className="size-4" />
+            </StoryLink>
           </div>
-          <Link href="/engineer/zendevz" className="group flex items-center gap-1.5 text-[0.9375rem] font-medium">
-            Full architecture
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-        <div className="mt-6 md:mt-8">
-          <ZendevzDiagram />
-        </div>
-      </section>
+          <div className="mt-6 md:mt-8">
+            <ZendevzDiagram />
+          </div>
+        </section>
 
-      <Cta />
-    </main>
+        <Cta />
+      </main>
+    </PageTransition>
   );
 }

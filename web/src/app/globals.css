@@ -1,27 +1,73 @@
 @import "tailwindcss";
 
-/* Design tokens. Neutral and calm; one accent, and it means "live in production". */
+/*
+ * Design tokens. Each colour is one line: light-dark(light value, dark value).
+ * Brand: Bangladesh green (#006a4e). Neutrals lean towards its hue (OKLCH h 163), in both themes.
+ * Dark is not inverted light: surfaces step up in lightness, the button green is lifted so it
+ * holds against near-black, and green used as text is a lighter tint of the same hue.
+ * Every text pair passes WCAG 2.1 AA in both themes: node scripts/check-contrast.mjs
+ */
 @theme inline {
-  /* Brand: Bangladesh green, used with restraint. Neutrals lean slightly towards it. */
-  --color-brand: #006a4e;
-  --color-brand-hover: #00583f;
-  --color-brand-deep: #0b3a2d;
-  --color-brand-soft: #e2efe8;
-  --color-bg: #f4f5f2;
-  --color-surface: #ffffff;
-  --color-line: #e0e3de;
-  --color-line-2: #c9cec8;
-  --color-ink: #101412;
-  --color-ink-2: #424945;
-  --color-ink-3: #666e69;
-  --color-accent: #006a4e;
-  --color-accent-soft: #e2efe8;
+  /* Brand fills: primary buttons, checked choices, the mark. White text sits on brand and brand-hover. */
+  --color-brand: light-dark(#006a4e, #177458);
+  --color-brand-hover: light-dark(#00583f, #228264);
+  --color-brand-deep: light-dark(#0b3a2d, #053728);
+  --color-brand-soft: light-dark(#e2efe8, #0d2a20);
+  /* Green as text and signal: links, numbers, the live dot. */
+  --color-accent: light-dark(#006a4e, #5fcaa3);
+  --color-accent-hover: light-dark(#00583f, #87e0bd);
+  --color-accent-soft: light-dark(#e2efe8, #0d2a20);
+  --color-wash: light-dark(#f1f8f4, #10241c);
+  /* Neutrals. */
+  --color-bg: light-dark(#f4f5f2, #0b0f0d);
+  --color-surface: light-dark(#ffffff, #121715);
+  --color-surface-2: light-dark(#fafbf9, #181e1b);
+  --color-line: light-dark(#e0e3de, #232926);
+  --color-line-2: light-dark(#c9cec8, #3f4743);
+  --color-ink: light-dark(#101412, #e9eeec);
+  --color-ink-2: light-dark(#424945, #c3cbc7);
+  --color-ink-3: light-dark(#666e69, #a8b0ac);
+  --color-shadow: light-dark(rgb(17 18 20 / 0.25), rgb(0 0 0 / 0.7));
+  /* The pointer light on cards: a breath of brand green, a touch stronger on the dark page. */
+  --color-glow: light-dark(rgb(0 106 78 / 0.07), rgb(95 202 163 / 0.08));
+  /* The portrait's own studio backdrop; a photograph, so the same in both themes. */
   --color-portrait: #bbbcc0;
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  /* Tailwind's transition-* utilities use the motion tokens below. */
+  --default-transition-duration: var(--dur-hover);
+  --default-transition-timing-function: var(--ease-arrive);
 }
 
+/*
+ * Motion. One family of curves; durations named by purpose. Motion only explains a change: where
+ * you went, what opened, what is live. Nothing moves for decoration, and reduced motion stops it all.
+ * src/lib/motion.ts mirrors the values scripts use; node scripts/check-motion.mjs keeps them equal.
+ */
 :root {
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1); /* settling into place: fast start, long soft landing */
+  --ease-leave: cubic-bezier(0.55, 0, 1, 0.45); /* getting out of the way */
+  --ease-swap: cubic-bezier(0.65, 0, 0.35, 1); /* one state replacing another in place */
+  --dur-press: 120ms;
+  --dur-leave: 150ms;
+  --dur-hover: 200ms;
+  --dur-open: 360ms;
+  --dur-page: 480ms;
+  --dur-intro: 1000ms;
+  --dur-pulse: 2800ms;
+}
+
+/* `dark:` follows the resolved theme the head script writes to <html data-theme>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* With no choice stored (or no JavaScript) the page follows the device; a stored choice pins it. */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html {
@@ -46,7 +92,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 :target {
@@ -119,7 +164,15 @@ body {
     font-weight: 550;
     letter-spacing: -0.005em;
     white-space: nowrap;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    transition:
+      background-color var(--dur-hover) var(--ease-arrive),
+      box-shadow var(--dur-hover) var(--ease-arrive),
+      color var(--dur-hover) var(--ease-arrive),
+      scale var(--dur-press) var(--ease-arrive);
+  }
+  /* A press gives way under the finger, then springs back on release. */
+  .btn:active {
+    scale: 0.97;
   }
   .btn-primary {
     background: var(--color-brand);
@@ -137,15 +190,17 @@ body {
     box-shadow: inset 0 0 0 1px var(--color-ink);
   }
 
+  /* A quiet rule under the text; on hover a full-strength rule draws across it from the left. */
   .link {
-    text-decoration: underline;
-    text-decoration-color: var(--color-line-2);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-color 0.15s;
+    background:
+      linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat,
+      linear-gradient(var(--color-line-2), var(--color-line-2)) 0 100% / 100% 1px no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size var(--dur-open) var(--ease-arrive);
   }
   .link:hover {
-    text-decoration-color: currentColor;
+    background-size: 100% 1px, 100% 1px;
   }
 
   /* The accent dot: running in production right now. */
@@ -157,6 +212,19 @@ body {
     border-radius: 999px;
     background: var(--color-accent);
     box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+  /* A status light: one slow ring, like a heartbeat on a monitor. Used once per screen at most. */
+  .live-pulse {
+    position: relative;
+  }
+  .live-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-accent);
+    opacity: 0;
+    animation: live-ping var(--dur-pulse) var(--ease-arrive) infinite;
   }
 
   .tag {
@@ -191,7 +259,339 @@ details[open] .chev {
   transform: rotate(180deg);
 }
 .chev {
-  transition: transform 0.2s;
+  transition: transform var(--dur-open) var(--ease-arrive);
+}
+
+/*
+ * Opening a row: the row grows to its content's height while the content settles in from just
+ * above. Closing runs the same in reverse. Browsers without ::details-content open at once.
+ */
+@supports selector(::details-content) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details:not(.menu)::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size var(--dur-open) var(--ease-arrive),
+      content-visibility var(--dur-open) allow-discrete;
+  }
+  details:not(.menu)[open]::details-content {
+    block-size: auto;
+  }
+}
+details:not(.menu) > :not(summary) {
+  transition:
+    opacity var(--dur-open) var(--ease-arrive),
+    translate var(--dur-open) var(--ease-arrive);
+}
+details:not(.menu):not([open]) > :not(summary) {
+  opacity: 0;
+  translate: 0 -0.375rem;
+}
+@starting-style {
+  details[open]:not(.menu) > :not(summary) {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+/* Mobile menu: the sheet unrolls from under the header and its rows follow, one beat apart. */
+.menu::details-content {
+  transition: content-visibility var(--dur-open) allow-discrete;
+}
+.menu-sheet {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path var(--dur-open) var(--ease-arrive);
+}
+.menu[open] .menu-sheet {
+  clip-path: inset(0 0 -2rem 0);
+}
+.menu-row {
+  opacity: 0;
+  translate: 0 -0.5rem;
+  transition:
+    opacity var(--dur-open) var(--ease-arrive),
+    translate var(--dur-open) var(--ease-arrive);
+}
+.menu[open] .menu-row {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+@starting-style {
+  .menu[open] .menu-sheet {
+    clip-path: inset(0 0 100% 0);
+  }
+  .menu[open] .menu-row {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+/* The header sits flush with the page at the top and gains its rule once the page scrolls under it. */
+.site-header {
+  view-transition-name: site-header;
+}
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    border-bottom-color: transparent;
+    animation: header-rule linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 3rem;
+  }
+}
+
+/*
+ * Moving between pages (React <ViewTransition>, see components/page-transition.tsx).
+ * The header holds still. Content leaves quickly and arrives slowly, sliding in the direction of
+ * travel through the story; a title you pressed morphs into the heading of the page it opens.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+/*
+ * Opacity and movement run separately so the two pages never show through each other: the old
+ * page is gone within --dur-leave, the new one starts moving at once but only becomes visible
+ * after that, and keeps settling for the length of --dur-page.
+ */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back),
+::view-transition-old(.page-arrive) {
+  animation:
+    fade-out var(--dur-leave) var(--ease-leave) both,
+    shift-out var(--dur-page) var(--ease-leave) both;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back),
+::view-transition-new(.page-arrive) {
+  animation:
+    fade var(--dur-hover) var(--ease-arrive) var(--dur-leave) both,
+    shift-in var(--dur-page) var(--ease-arrive) both;
+}
+/* No direction: content that streamed in after the navigation rises into place. */
+::view-transition-new(.page-arrive) {
+  --page-rise: 0.75rem;
+}
+::view-transition-old(.nav-forward) {
+  --page-shift: -1.5rem;
+}
+::view-transition-new(.nav-forward) {
+  --page-shift: 2rem;
+}
+::view-transition-old(.nav-back) {
+  --page-shift: 1.5rem;
+}
+::view-transition-new(.nav-back) {
+  --page-shift: -2rem;
+}
+::view-transition-group(.morph) {
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-arrive);
+}
+/* A named title with no partner on the other page leaves or arrives with the page around it. */
+:root:active-view-transition-type(nav-forward) {
+  --travel-out: -1.5rem;
+  --travel-in: 2rem;
+}
+:root:active-view-transition-type(nav-back) {
+  --travel-out: 1.5rem;
+  --travel-in: -2rem;
+}
+::view-transition-old(.morph):only-child {
+  --page-shift: var(--travel-out, 0px);
+  animation:
+    fade-out var(--dur-leave) var(--ease-leave) both,
+    shift-out var(--dur-page) var(--ease-leave) both;
+}
+::view-transition-new(.morph):only-child {
+  --page-shift: var(--travel-in, 0px);
+  animation:
+    fade var(--dur-hover) var(--ease-arrive) var(--dur-leave) both,
+    shift-in var(--dur-page) var(--ease-arrive) both;
+}
+::view-transition-image-pair(.morph) {
+  animation: morph-soften var(--dur-page) var(--ease-arrive);
+}
+
+/* Theme switch: the new theme spreads out from the switch you pressed. */
+:root[data-reveal] .site-header {
+  view-transition-name: none;
+}
+:root[data-reveal]::view-transition-old(root) {
+  animation: none;
+}
+:root[data-reveal]::view-transition-new(root) {
+  animation: theme-reveal var(--dur-page) var(--ease-swap);
+}
+:root[data-reveal="run"] .theme-icon {
+  animation: icon-turn var(--dur-page) var(--ease-arrive) backwards;
+}
+
+/*
+ * First load. A heading's words rise into place from behind their own baseline, then the text
+ * under it follows. Only while <html data-intro> is set (layout.tsx), so in-site navigation
+ * arrives through the page transition instead of replaying this.
+ */
+.intro-mask {
+  display: inline-block;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.intro-word {
+  display: inline-block;
+}
+:root[data-intro] .intro-mask {
+  clip-path: inset(-0.5em -0.25em 0 -0.25em);
+}
+:root[data-intro] .intro-word {
+  animation: word-rise var(--dur-intro) var(--ease-arrive) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+:root[data-intro] .intro-rise {
+  animation: rise var(--dur-intro) var(--ease-arrive) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+:root[data-intro] .intro-portrait {
+  animation: aperture var(--dur-intro) var(--ease-arrive) backwards;
+  animation-delay: 120ms;
+}
+:root[data-intro] .intro-portrait img {
+  animation: settle calc(var(--dur-intro) * 1.4) var(--ease-arrive) backwards;
+  animation-delay: 120ms;
+}
+
+/* Content swapped in answer to a choice (diagram detail, form status) settles in, line by line. */
+.rise-in,
+.panel-in > * {
+  animation: rise var(--dur-open) var(--ease-arrive) backwards;
+}
+.panel-in > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.panel-in > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.panel-in > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+/* Screenshots lean in a touch under the pointer, inside a fixed frame. */
+@media (hover: hover) {
+  .zoom-frame img {
+    transition: transform var(--dur-intro) var(--ease-arrive);
+  }
+  .group:hover .zoom-frame img {
+    transform: scale(1.03);
+  }
+}
+
+/*
+ * Arrows pass through on hover: the arrow leaves the way it points and a fresh one arrives from
+ * behind (components/icons.tsx PassArrow).
+ */
+.pass {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+}
+.pass > * {
+  display: block;
+  transition: translate var(--dur-open) var(--ease-arrive);
+}
+.pass > :last-child {
+  position: absolute;
+  inset: 0;
+}
+.pass-right > :last-child {
+  translate: -110% 0;
+}
+.pass-left > :last-child {
+  translate: 110% 0;
+}
+.pass-up-right > :last-child {
+  translate: -110% 110%;
+}
+:is(a, .group):hover .pass > :last-child {
+  translate: 0 0;
+}
+:is(a, .group):hover .pass-right > :first-child {
+  translate: 110% 0;
+}
+:is(a, .group):hover .pass-left > :first-child {
+  translate: -110% 0;
+}
+:is(a, .group):hover .pass-up-right > :first-child {
+  translate: 110% -110%;
+}
+
+/* Small answers to the pointer: the download arrow dips to its tray, the theme icon leans in. */
+.dl-arrow,
+.theme-icon {
+  transition:
+    translate var(--dur-open) var(--ease-arrive),
+    rotate var(--dur-open) var(--ease-arrive);
+}
+:is(a, button):hover .dl-arrow {
+  translate: 0 1.5px;
+}
+button:hover > .theme-icon {
+  rotate: -14deg;
+}
+
+/* Nav: a soft marker follows the pointer from item to item (site-header.tsx). */
+.nav-ghost {
+  opacity: 0;
+  transition:
+    translate var(--dur-open) var(--ease-arrive),
+    width var(--dur-open) var(--ease-arrive),
+    opacity var(--dur-hover) var(--ease-arrive);
+}
+.nav-ghost[data-on="true"] {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* A soft light follows the pointer across a card (components/pointer-light.tsx sets --lx, --ly). */
+  [data-light] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-light]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(26rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-glow), transparent 65%);
+    opacity: 0;
+    transition: opacity var(--dur-open) var(--ease-arrive);
+  }
+  [data-light]:hover::before {
+    opacity: 1;
+  }
+  [data-light="bright"]::before {
+    background: radial-gradient(32rem circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / 0.09), transparent 65%);
+  }
+
+  /* The mark: on hover the green square steps through the four parts and lands on the person. */
+  .group:hover .mark-hop {
+    animation: mark-hop calc(var(--dur-page) * 1.5) var(--ease-arrive);
+  }
 }
 
 /* ZenDevz diagram */
@@ -199,7 +599,7 @@ details[open] .chev {
   fill: none;
   stroke: var(--color-line-2);
   stroke-width: 1.25;
-  transition: stroke 0.2s;
+  transition: stroke var(--dur-hover) var(--ease-arrive);
 }
 .dg-edge[data-on="true"] {
   stroke: var(--color-accent);
@@ -209,7 +609,9 @@ details[open] .chev {
   fill: var(--color-surface);
   stroke: var(--color-line-2);
   stroke-width: 1;
-  transition: stroke 0.2s, fill 0.2s;
+  transition:
+    stroke var(--dur-hover) var(--ease-arrive),
+    fill var(--dur-hover) var(--ease-arrive);
 }
 .dg-node:hover rect {
   stroke: var(--color-ink-3);
@@ -217,7 +619,7 @@ details[open] .chev {
 .dg-node[data-on="true"] rect {
   stroke: var(--color-accent);
   stroke-width: 1.5;
-  fill: #f1f8f4;
+  fill: var(--color-wash);
 }
 .dg-node {
   cursor: pointer;
@@ -229,29 +631,312 @@ details[open] .chev {
   stroke: var(--color-ink);
   stroke-width: 2;
 }
-
-.fade-in {
-  animation: fade-in 0.25s ease-out both;
+/* Pointing at a part previews what it talks to: its links warm up, everything else steps back. */
+.dg-node,
+.dg-edge {
+  transition:
+    opacity var(--dur-open) var(--ease-arrive),
+    stroke var(--dur-hover) var(--ease-arrive);
 }
-@keyframes fade-in {
+.dg-edge[data-near="true"] {
+  stroke: color-mix(in oklab, var(--color-accent) 60%, var(--color-line-2));
+}
+.dg-node[data-dim="true"],
+.dg-edge[data-dim="true"] {
+  opacity: 0.4;
+}
+.dg-trail {
+  pointer-events: none;
+}
+/*
+ * The first time the diagram scrolls into view it starts up the way the system does: consoles,
+ * then the control plane, the machines, the mesh and the edge, each layer wiring to the one before.
+ * Traffic starts once everything is connected. --layer is set per node and edge.
+ */
+.dg[data-boot="wait"] .dg-node,
+.dg[data-boot="wait"] .dg-edge,
+.dg[data-boot="wait"] .dg-packet {
+  opacity: 0;
+}
+.dg[data-boot="run"] .dg-node {
+  animation: rise var(--dur-intro) var(--ease-arrive) backwards;
+  animation-delay: calc(var(--layer, 0) * 150ms);
+}
+.dg[data-boot="run"] .dg-edge {
+  animation: draw var(--dur-intro) var(--ease-arrive) backwards;
+  animation-delay: calc(var(--layer, 0) * 150ms + 60ms);
+}
+/* Solid links draw along their length (pathLength="1"); the dashed mesh links fade in. */
+.dg-edge:not(.dg-dashed) {
+  stroke-dasharray: 1;
+}
+.dg[data-boot="run"] .dg-edge.dg-dashed {
+  animation-name: fade;
+}
+.dg[data-boot="run"] .dg-packet {
+  animation: fade var(--dur-open) var(--ease-arrive) backwards;
+  animation-delay: 900ms;
+}
+
+/*
+ * The record (person page) as a timeline: a rail runs through the dates. Scrolling fills it in
+ * green up to a reading line at mid-screen, and each date's dot lights as the line reaches it.
+ */
+.record {
+  position: relative;
+  --rail-x: 1.5rem;
+}
+@media (min-width: 768px) {
+  .record {
+    --rail-x: 1.75rem;
+  }
+}
+.record::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--rail-x) - 0.5px);
+  width: 1px;
+  background: var(--color-line);
+  z-index: 1;
+  pointer-events: none;
+}
+.record > li {
+  position: relative;
+}
+.rec-dot {
+  position: relative;
+  z-index: 2;
+}
+.read-progress {
+  display: none;
+}
+
+/* Scroll-linked motion. Opt-in: none of it runs for anyone who asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .record > li {
+      view-timeline: --row block;
+      view-timeline-inset: 0% 50%;
+    }
+    .record > li::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      bottom: 0;
+      left: calc(var(--rail-x) - 1px);
+      width: 2px;
+      background: var(--color-accent);
+      transform-origin: 50% 0;
+      z-index: 1;
+      pointer-events: none;
+      animation: rail-fill linear both;
+      animation-timeline: --row;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    .rec-dot {
+      view-timeline: --dot block;
+      view-timeline-inset: 0% 50%;
+    }
+    .rec-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--color-accent);
+      animation: dot-on linear both;
+      animation-timeline: --dot;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+
+    /* Reading progress on a system chapter: a green line under the header. */
+    .read-progress {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      top: calc(4rem - 1px);
+      height: 2px;
+      z-index: 41;
+      background: var(--color-accent);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: read-on linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* Depth: on wide screens the portrait drifts down inside its frame as the page scrolls past it. */
+  @supports (animation-timeline: scroll()) {
+    @media (min-width: 1024px) {
+      .hero-portrait img {
+        animation: depth linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90vh;
+      }
+      :root[data-intro] .hero-portrait img {
+        animation:
+          settle calc(var(--dur-intro) * 1.4) var(--ease-arrive) backwards,
+          depth linear both;
+        animation-delay: 120ms, 0s;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0 90vh;
+      }
+    }
+  }
+}
+
+/* Photographs and screenshots are lit for white pages; on the dark page they are eased down a little. */
+:root[data-theme="dark"] img {
+  filter: brightness(0.9);
+}
+
+/* While the theme switches, colours change at once instead of on each element's own transition. */
+[data-switching] *,
+[data-switching] *::before,
+[data-switching] *::after {
+  transition: none !important;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@keyframes fade {
   from {
     opacity: 0;
   }
+}
+@keyframes word-rise {
+  from {
+    translate: 0 105%;
+  }
+}
+@keyframes aperture {
+  from {
+    opacity: 0;
+    clip-path: inset(10% 8% round 22px);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes live-ping {
+  0% {
+    opacity: 0.45;
+    scale: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+@keyframes header-rule {
   to {
-    opacity: 1;
+    border-bottom-color: var(--color-line);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes shift-out {
+  to {
+    translate: var(--page-shift, 0) 0;
+  }
+}
+@keyframes shift-in {
+  from {
+    translate: var(--page-shift, 0) var(--page-rise, 0);
+  }
+}
+@keyframes morph-soften {
+  40% {
+    filter: blur(1.5px);
+  }
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(var(--reveal-r, 150%) at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+@keyframes rail-fill {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes dot-on {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes read-on {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes depth {
+  to {
+    translate: 0 4%;
+  }
+}
+@keyframes mark-hop {
+  0% {
+    translate: -11px -11px;
+  }
+  30% {
+    translate: 0 -11px;
+  }
+  62% {
+    translate: -11px 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes icon-turn {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.6;
   }
 }
 
+/* Reduced motion: everything arrives in its final state at once. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-image-pair(*) {
+    animation: none !important;
+  }
   .dg-packet {
     display: none;
-  }
-  .fade-in,
-  .chev {
-    animation: none;
-    transition: none;
   }
 }

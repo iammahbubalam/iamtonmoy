@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#f4f5f2"/>
-  <rect x="6" y="6" width="9" height="9" rx="1.75" fill="#101412"/>
-  <rect x="17" y="6" width="9" height="9" rx="1.75" fill="#101412"/>
-  <rect x="6" y="17" width="9" height="9" rx="1.75" fill="#101412"/>
-  <rect x="17" y="17" width="9" height="9" rx="1.75" fill="#006a4e"/>
+  <style>
+    .g { fill: #f4f5f2 } .i { fill: #101412 } .b { fill: #006a4e }
+    @media (prefers-color-scheme: dark) { .g { fill: #0b0f0d } .i { fill: #e9eeec } .b { fill: #177458 } }
+  </style>
+  <rect class="g" width="32" height="32" rx="7"/>
+  <rect class="i" x="6" y="6" width="9" height="9" rx="1.75"/>
+  <rect class="i" x="17" y="6" width="9" height="9" rx="1.75"/>
+  <rect class="i" x="6" y="17" width="9" height="9" rx="1.75"/>
+  <rect class="b" x="17" y="17" width="9" height="9" rx="1.75"/>
 </svg>

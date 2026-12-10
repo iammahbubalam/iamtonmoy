@@ -1,4 +1,6 @@
 import { Chevron } from "@/components/icons";
+import { Morph } from "@/components/page-transition";
+import { RevealWords, after } from "@/components/reveal-words";
 import { partOf, roles, type Part, type PartId } from "@/content/profile";
 
 type Row = Part["roles"][number];
@@ -27,13 +29,25 @@ function RowLine({ r, open }: { r: Row; open?: boolean }) {
 /** Opens a part page: where you are in the story, the roles held, and the proof. */
 export function PartHeader({ id }: { id: PartId }) {
   const p = partOf(id);
+  const words = p.title.split(" ").length;
   return (
     <header className="wrap pb-12 pt-10 md:pb-16 md:pt-16">
-      <p className="t-meta t-num">Part {p.n} of IV</p>
-      <h1 className="t-h1 mt-3">{p.title}</h1>
-      <p className="t-lead mt-4 max-w-[38rem]">{p.lead}</p>
+      <p className="intro-rise t-meta t-num">Part {p.n} of IV</p>
+      <h1 className="t-h1 mt-3">
+        <Morph name={`part-${id}`}>
+          <span className="inline-block">
+            <RevealWords text={p.title} />
+          </span>
+        </Morph>
+      </h1>
+      <p className="intro-rise t-lead mt-4 max-w-[38rem]" style={after(words)}>
+        {p.lead}
+      </p>
 
-      <div className="mt-10 grid gap-8 border-t border-line pt-6 md:mt-12 md:grid-cols-12 md:gap-10">
+      <div
+        className="intro-rise mt-10 grid gap-8 border-t border-line pt-6 md:mt-12 md:grid-cols-12 md:gap-10"
+        style={after(words, 90)}
+      >
         <div className="md:col-span-6">
           <p className="t-meta">{id === "person" ? "Education" : "Roles"}</p>
           <ul className="mt-3 space-y-3">

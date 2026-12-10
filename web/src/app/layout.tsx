@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PointerLight } from "@/components/pointer-light";
 import { intro, site } from "@/content/profile";
+import { themeColors, themeScript } from "@/lib/theme";
+import { introScript } from "@/lib/motion";
 import "./globals.css";
 
 const mona = Mona_Sans({
@@ -24,7 +27,13 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#f4f5f2" };
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: themeColors.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColors.dark },
+  ],
+};
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -45,17 +54,23 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${mona.variable} antialiased`}>
+    // suppressHydrationWarning: the head script sets data-theme on <html> before React hydrates.
+    <html lang="en" data-scroll-behavior="smooth" className={`${mona.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
       <body className="min-h-svh">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"
         >
           Skip to content
         </a>
         <SiteHeader />
         {children}
         <SiteFooter />
+        <PointerLight />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

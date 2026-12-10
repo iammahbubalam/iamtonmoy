@@ -1,4 +1,4 @@
-import { ArrowUpRight, Chevron } from "@/components/icons";
+import { Chevron, PassArrow } from "@/components/icons";
 import { site, type Paper } from "@/content/profile";
 
 function Authors({ p }: { p: Paper }) {
@@ -28,7 +28,7 @@ export function PaperList({ items }: { items: Paper[] }) {
               <span
                 className={
                   p.status === "Published"
-                    ? "rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand"
+                    ? "rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-accent"
                     : "rounded-full px-2 py-0.5 text-xs font-medium text-ink-3 shadow-[inset_0_0_0_1px_var(--color-line-2)]"
                 }
               >
@@ -48,10 +48,10 @@ export function PaperList({ items }: { items: Paper[] }) {
                     href={l.href}
                     target="_blank"
                     rel="noopener"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover"
                   >
                     {l.label}
-                    <ArrowUpRight className="size-3.5" />
+                    <PassArrow to="up-right" className="size-3.5" />
                   </a>
                 ))}
                 <details className="group w-full">
