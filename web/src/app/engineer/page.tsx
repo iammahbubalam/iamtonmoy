@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageTransition } from "@/components/page-transition";
@@ -41,13 +42,13 @@ export default function EngineerPage() {
             {liveSites.map((s, i) => {
               const lead = i === 0;
               return (
-                <li key={s.domain} className={lead ? "col-span-2 lg:col-span-3" : undefined}>
+                <li key={s.domain} data-reveal style={{ "--i": lead ? 0 : (i - 1) % 3 } as CSSProperties} className={lead ? "col-span-2 lg:col-span-3" : undefined}>
                   <a
                     href={`https://${s.domain}`}
                     target="_blank"
                     rel="noopener"
                     data-light
-                    className={`panel group block h-full overflow-hidden transition-colors hover:border-line-2 ${
+                    className={`panel group block h-full overflow-clip transition-colors hover:border-line-2 ${
                       lead ? "md:grid md:grid-cols-12" : ""
                     }`}
                   >
@@ -56,7 +57,7 @@ export default function EngineerPage() {
                         lead ? "border-b p-3 md:col-span-8 md:border-b-0 md:border-r md:p-5" : "border-b p-2 md:p-3"
                       }`}
                     >
-                      <span className="zoom-frame block overflow-hidden rounded-[8px]">
+                      <span className="zoom-frame frame-move block overflow-clip rounded-[8px]">
                         <Image
                           src={shots[s.shot]}
                           alt={`The ${s.domain} home page`}
@@ -105,7 +106,7 @@ export default function EngineerPage() {
         <Section id="toolkit" title="Toolkit">
           <dl className="panel divide-y divide-line">
             {toolkit.map((t) => (
-              <div key={t.area} className="grid gap-3 p-5 md:grid-cols-[14rem_1fr] md:items-center md:px-6">
+              <div key={t.area} data-reveal className="grid gap-3 p-5 md:grid-cols-[14rem_1fr] md:items-center md:px-6">
                 <dt className="text-[0.9375rem] font-medium">{t.area}</dt>
                 <dd className="flex flex-wrap gap-1.5">
                   {t.items.map((i) => (

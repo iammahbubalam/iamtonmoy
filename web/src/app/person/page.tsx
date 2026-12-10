@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageTransition } from "@/components/page-transition";
@@ -7,6 +8,8 @@ import { PartHeader } from "@/components/part-header";
 import { Section } from "@/components/section";
 import { NextPart } from "@/components/next-part";
 import { Download, PassArrow } from "@/components/icons";
+import { ReadAlong } from "@/components/scroll-text";
+import { Roll } from "@/components/roll";
 import { bio, education, partOf, principles, roleHref, roles, site } from "@/content/profile";
 
 const part = partOf("person");
@@ -25,7 +28,7 @@ export default function PersonPage() {
 
         <Section id="story" title="The story">
           <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-            <div className="overflow-hidden rounded-[18px] bg-portrait md:col-span-5">
+            <div className="frame-move overflow-clip rounded-[18px] bg-portrait md:col-span-5">
               <Image
                 src={portrait}
                 alt={`Portrait of ${site.name}`}
@@ -37,16 +40,18 @@ export default function PersonPage() {
             <div className="md:col-span-7 md:pt-2">
               <div className="max-w-[36rem] space-y-5 text-lg leading-relaxed text-ink-2">
                 {bio.map((para) => (
-                  <p key={para}>{para}</p>
+                  <p key={para}>
+                    <ReadAlong text={para} />
+                  </p>
                 ))}
               </div>
               <div className="mt-8 flex flex-wrap gap-2.5">
-                <a href={site.cv} download className="btn btn-primary">
+                <a href={site.cv} download data-magnetic className="btn btn-primary">
                   <Download />
-                  Download CV
+                  <Roll>Download CV</Roll>
                 </a>
-                <StoryLink href="/contact" className="btn btn-secondary">
-                  Get in touch
+                <StoryLink href="/contact" data-magnetic className="btn btn-secondary">
+                  <Roll>Get in touch</Roll>
                 </StoryLink>
               </div>
             </div>
@@ -54,7 +59,7 @@ export default function PersonPage() {
         </Section>
 
         <Section id="record" title="The record" meta="Every role, with its dates. Each one is told in full in its part.">
-          <ol className="record panel divide-y divide-line overflow-hidden">
+          <ol className="record panel divide-y divide-line overflow-clip">
             {roles.map((r) => (
               <li key={r.id}>
                 <StoryLink
@@ -83,7 +88,7 @@ export default function PersonPage() {
         </Section>
 
         <Section id="education" title="Education">
-          <div className="panel grid gap-6 p-6 md:grid-cols-12 md:p-8">
+          <div data-reveal className="panel grid gap-6 p-6 md:grid-cols-12 md:p-8">
             <div className="md:col-span-6">
               <p className="font-semibold">{education.degree}</p>
               <p className="mt-1 text-ink-2">{education.school}</p>
@@ -101,10 +106,10 @@ export default function PersonPage() {
         </Section>
 
         <Section id="how" title="How I work">
-          <ul className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
-            {principles.map((p) => (
+          <ul className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
+            {principles.map((p, i) => (
               <li key={p.title} className="bg-surface">
-                <StoryLink href={p.href} data-light className="group flex h-full flex-col p-6 transition-colors hover:bg-surface-2">
+                <StoryLink href={p.href} data-light data-reveal style={{ "--i": i } as CSSProperties} className="group flex h-full flex-col p-6 transition-colors hover:bg-surface-2">
                   <p className="font-semibold">{p.title}</p>
                   <p className="t-meta mt-1">{p.text}</p>
                   <span className="mt-6 flex items-center gap-1.5 text-sm font-medium text-accent md:mt-auto md:pt-6">

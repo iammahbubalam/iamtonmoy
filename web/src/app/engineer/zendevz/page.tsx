@@ -33,9 +33,9 @@ export default function ZendevzPage() {
         </section>
 
         <Section id="parts" title="Every part" meta="Seven services. Open any one for the detail.">
-          <ul className="panel divide-y divide-line overflow-hidden">
+          <ul className="panel divide-y divide-line overflow-clip">
             {subsystems.map((x) => (
-              <li key={x.id}>
+              <li key={x.id} data-reveal>
                 <details className="group">
                   <summary className="flex items-start justify-between gap-6 p-5 md:px-6">
                     <span className="grid gap-1 md:grid-cols-[12rem_1fr] md:gap-8">
@@ -74,7 +74,7 @@ export default function ZendevzPage() {
           <div className="grid gap-4 md:grid-cols-12 md:gap-6">
             <ul className="panel divide-y divide-line md:col-span-7">
               {operations.map((o) => (
-                <li key={o} className="flex gap-3 p-5 text-[0.9375rem] md:px-6">
+                <li key={o} data-reveal className="flex gap-3 p-5 text-[0.9375rem] md:px-6">
                   <span aria-hidden="true" className="mt-[0.6rem] size-1.5 flex-none rounded-full bg-brand" />
                   {o}
                 </li>
@@ -86,13 +86,15 @@ export default function ZendevzPage() {
               rel="noopener"
               className="panel group block p-3 transition-colors hover:border-line-2 md:col-span-5"
             >
-              <Image
-                src={shots.zendevz}
-                alt="The zendevz.com home page"
-                placeholder="blur"
-                sizes="(min-width: 768px) 440px, 100vw"
-                className="aspect-[16/10] w-full rounded-[8px] object-cover object-top"
-              />
+              <span className="zoom-frame frame-move block overflow-clip rounded-[8px]">
+                <Image
+                  src={shots.zendevz}
+                  alt="The zendevz.com home page"
+                  placeholder="blur"
+                  sizes="(min-width: 768px) 440px, 100vw"
+                  className="aspect-[16/10] w-full object-cover object-top"
+                />
+              </span>
               <span className="mt-3 flex items-center justify-between px-1 pb-1 text-[0.9375rem] font-medium">
                 <span className="flex items-center gap-2">
                   <span className="live" aria-hidden="true" />

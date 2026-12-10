@@ -6,6 +6,7 @@ import { StoryLink } from "@/components/story-link";
 import { Mark } from "@/components/mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Chevron, Download } from "@/components/icons";
+import { Roll } from "@/components/roll";
 import { parts, site } from "@/content/profile";
 import { dur, ease, prefersReducedMotion } from "@/lib/motion";
 
@@ -90,7 +91,7 @@ export function SiteHeader() {
     <header className="site-header sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
       <div className="wrap flex h-16 items-center justify-between gap-6">
         <StoryLink href="/" className="group flex items-center gap-2.5 text-[0.9375rem] font-semibold tracking-[-0.01em]">
-          <Mark />
+          <Mark active={current ?? "person"} />
           {site.name}
         </StoryLink>
 
@@ -136,9 +137,10 @@ export function SiteHeader() {
           <StoryLink
             href="/contact"
             aria-current={pathname === "/contact" ? "page" : undefined}
+            data-magnetic
             className="btn btn-primary h-9 px-4 text-sm"
           >
-            Start a project
+            <Roll>Start a project</Roll>
           </StoryLink>
         </div>
 

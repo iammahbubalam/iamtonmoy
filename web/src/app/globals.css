@@ -28,8 +28,11 @@
   --color-ink-2: light-dark(#424945, #c3cbc7);
   --color-ink-3: light-dark(#666e69, #a8b0ac);
   --color-shadow: light-dark(rgb(17 18 20 / 0.25), rgb(0 0 0 / 0.7));
-  /* The pointer light on cards: a breath of brand green, a touch stronger on the dark page. */
-  --color-glow: light-dark(rgb(0 106 78 / 0.07), rgb(95 202 163 / 0.08));
+  /* The pointer light on cards: brand green, a touch stronger on the dark page; and on their edge. */
+  --color-glow: light-dark(rgb(0 106 78 / 0.11), rgb(95 202 163 / 0.12));
+  --color-edge: light-dark(rgb(0 106 78 / 0.55), rgb(95 202 163 / 0.6));
+  /* Signal lines on the page itself (hero circuit, phone wire, next-part lines). */
+  --color-trace: light-dark(rgb(0 106 78 / 0.2), rgb(95 202 163 / 0.17));
   /* The portrait's own studio backdrop; a photograph, so the same in both themes. */
   --color-portrait: #bbbcc0;
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
@@ -39,14 +42,16 @@
 }
 
 /*
- * Motion. One family of curves; durations named by purpose. Motion only explains a change: where
- * you went, what opened, what is live. Nothing moves for decoration, and reduced motion stops it all.
+ * Motion. One family of curves; durations named by purpose. Motion explains a change (where you
+ * went, what opened, what is live) or follows the reader's own scroll, so content arrives as it is
+ * reached and nothing moves on its own. Reduced motion stops it all.
  * src/lib/motion.ts mirrors the values scripts use; node scripts/check-motion.mjs keeps them equal.
  */
 :root {
   --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1); /* settling into place: fast start, long soft landing */
   --ease-leave: cubic-bezier(0.55, 0, 1, 0.45); /* getting out of the way */
   --ease-swap: cubic-bezier(0.65, 0, 0.35, 1); /* one state replacing another in place */
+  --ease-scrub: cubic-bezier(0.33, 1, 0.68, 1); /* along a scroll range: moves with the scroll, eases into place */
   --dur-press: 120ms;
   --dur-leave: 150ms;
   --dur-hover: 200ms;
@@ -502,11 +507,14 @@ details:not(.menu):not([open]) > :not(summary) {
  * Arrows pass through on hover: the arrow leaves the way it points and a fresh one arrives from
  * behind (components/icons.tsx PassArrow).
  */
-.pass {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  overflow: hidden;
+@layer components {
+  /* In a layer, so `hidden` / `md:hidden` on an arrow still win. */
+  .pass {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    overflow: hidden;
+  }
 }
 .pass > * {
   display: block;
@@ -552,6 +560,260 @@ button:hover > .theme-icon {
   rotate: -14deg;
 }
 
+/*
+ * A button label rolls on hover: the words lift out and a copy rises into their place
+ * (components/roll.tsx). The copy has empty alt text, so screen readers hear the label once.
+ */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.roll > span {
+  display: block;
+  transition: translate var(--dur-open) var(--ease-arrive);
+}
+.roll::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  translate: 0 110%;
+  transition: translate var(--dur-open) var(--ease-arrive);
+}
+
+/* A row's wash sweeps in from the left under the pointer, and its name steps forward. */
+.sweep {
+  position: relative;
+  isolation: isolate;
+}
+.sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.75rem;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--color-wash);
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale var(--dur-open) var(--ease-arrive);
+}
+.nudge {
+  transition: translate var(--dur-open) var(--ease-arrive);
+}
+
+/* Quiet links that draw their underline on hover (footer). */
+.link-reveal {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size var(--dur-open) var(--ease-arrive),
+    color var(--dur-hover) var(--ease-arrive);
+}
+.link-reveal:hover {
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) {
+  :is(a, button):hover .roll > span {
+    translate: 0 -110%;
+  }
+  :is(a, button):hover .roll::after {
+    translate: 0 0;
+  }
+  .sweep:hover::before {
+    scale: 1 1;
+  }
+  .group:hover .nudge {
+    translate: 0.375rem 0;
+  }
+}
+
+/* The rule over a section's title (components/section.tsx): a quiet line that draws across as the
+   section arrives, with a signal riding its tip and fading at the end (scroll-linked, below). */
+.rule {
+  position: relative;
+}
+.rule::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  background: var(--color-line);
+}
+.rule-packet {
+  position: absolute;
+  inset-inline: 0;
+  top: -2px;
+  height: 5px;
+  overflow: clip;
+  pointer-events: none;
+}
+.rule-packet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle 2.5px at calc(100% - 2.5px) 50%, var(--color-accent) 92%, transparent),
+    linear-gradient(to right, transparent calc(100% - 9rem), var(--color-accent)) 0 50% / 100% 1px no-repeat;
+  opacity: 0;
+}
+
+/* Words of a scroll-revealed title, each in its own mask (components/scroll-text.tsx). */
+.sw-mask {
+  display: inline-block;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.sw-word {
+  display: inline-block;
+}
+
+/* Signal lines on the closing band (components/cta.tsx). */
+.trace {
+  stroke: rgb(255 255 255 / 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+.trace-packet {
+  fill: #87e0bd;
+}
+
+/* The hero circuit (components/hero-circuit.tsx): lines draw in one after another once the name
+   has arrived, pads light where they meet the frame, then traffic starts. Faded at the far ends,
+   so the lines seem to run on under the header and out of the page. */
+.hero-circuit {
+  mask:
+    linear-gradient(to right, transparent, #000 10rem),
+    linear-gradient(to bottom, transparent, #000 5rem, #000 calc(100% - 2.5rem), transparent);
+  mask-composite: intersect;
+}
+.circuit-trace {
+  fill: none;
+  stroke: var(--color-trace);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  animation: draw calc(var(--dur-intro) * 1.6) var(--ease-arrive) both;
+  animation-delay: calc(var(--dur-intro) * 0.6 + var(--i, 0) * 140ms);
+}
+.circuit-pin {
+  fill: var(--color-bg);
+  stroke: var(--color-edge);
+  stroke-width: 1;
+  animation: fade var(--dur-open) var(--ease-arrive) both;
+  animation-delay: calc(var(--dur-intro) * 1.8 + var(--i, 0) * 90ms);
+}
+.circuit-packet {
+  fill: var(--color-accent);
+  animation: fade var(--dur-page) var(--ease-arrive) both;
+  animation-delay: calc(var(--dur-intro) * 2.2);
+}
+
+/* The phone's wire, from the avatar to a terminal: a signal runs along it now and then. */
+.wire {
+  position: relative;
+  height: 1px;
+  background: var(--color-trace);
+  overflow-x: clip;
+}
+.wire::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+}
+.wire::after {
+  content: "";
+  position: absolute;
+  inset: -2px 3px -2px 0;
+  background:
+    radial-gradient(circle 2.5px at calc(100% - 2.5px) 50%, var(--color-accent) 92%, transparent),
+    linear-gradient(to right, transparent calc(100% - 6rem), var(--color-accent)) 0 50% / 100% 1px no-repeat;
+  translate: -100% 0;
+  animation: wire-run calc(var(--dur-pulse) * 1.5) var(--ease-swap) infinite;
+  animation-delay: var(--dur-intro);
+}
+
+/* Lines on the next-part panel, converging on its arrow; traffic runs while the pointer is on it. */
+.next-trace {
+  fill: none;
+  stroke: var(--color-trace);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  transition: stroke var(--dur-open) var(--ease-arrive);
+}
+.next-packet {
+  fill: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--dur-open) var(--ease-arrive);
+}
+.next-traces {
+  mask: linear-gradient(to right, transparent, #000 8rem);
+}
+@media (hover: hover) {
+  .group:hover .next-trace {
+    stroke: var(--color-edge);
+  }
+  .group:hover .next-packet {
+    opacity: 1;
+  }
+}
+
+/*
+ * The mark (components/mark.tsx). The green square sits on the current part: its x lives on the
+ * group, its y on the square, so a move to another part runs across first, then down, along the
+ * grid. A ring goes out from where it lands. It gives under a press.
+ */
+.mark {
+  overflow: visible;
+  transition: scale var(--dur-press) var(--ease-arrive);
+}
+.group:active .mark {
+  scale: 0.88;
+}
+.mark rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mark-x {
+  translate: var(--x0) 0;
+  transition: translate var(--dur-open) var(--ease-swap);
+}
+.mark-dot {
+  translate: 0 var(--y0);
+  transition: translate var(--dur-open) var(--ease-swap) calc(var(--dur-open) * 0.55);
+}
+.mark-ping {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 1.5;
+  translate: var(--x0) var(--y0);
+  opacity: 0;
+  animation: mark-ping calc(var(--dur-page) * 1.6) var(--ease-arrive);
+  animation-delay: calc(var(--dur-open) * 1.4);
+}
+/* First load: the three squares pop in one after another, then the green one lands on top. */
+:root[data-intro] .site-header .mark-tile {
+  animation: tile-in var(--dur-open) var(--ease-arrive) backwards;
+  animation-delay: calc(var(--dur-intro) * 0.12 + var(--i, 0) * 70ms);
+}
+:root[data-intro] .site-header .mark-dot {
+  animation: dot-in var(--dur-page) var(--ease-arrive) backwards;
+  animation-delay: calc(var(--dur-intro) * 0.12 + 300ms);
+}
+:root[data-intro] .site-header .mark-ping {
+  animation-delay: calc(var(--dur-intro) * 0.12 + 560ms);
+}
+
 /* Nav: a soft marker follows the pointer from item to item (site-header.tsx). */
 .nav-ghost {
   opacity: 0;
@@ -581,16 +843,56 @@ button:hover > .theme-icon {
     opacity: 0;
     transition: opacity var(--dur-open) var(--ease-arrive);
   }
-  [data-light]:hover::before {
+  /* And the card's edge catches it: a 1px ring, lit only near the pointer. */
+  [data-light]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(14rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-edge), transparent 70%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity var(--dur-open) var(--ease-arrive);
+  }
+  [data-light]:hover::before,
+  [data-light]:hover::after {
     opacity: 1;
   }
   [data-light="bright"]::before {
-    background: radial-gradient(32rem circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / 0.09), transparent 65%);
+    background: radial-gradient(32rem circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / 0.12), transparent 65%);
+  }
+  [data-light="bright"]::after {
+    background: radial-gradient(18rem circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / 0.5), transparent 70%);
   }
 
-  /* The mark: on hover the green square steps through the four parts and lands on the person. */
-  .group:hover .mark-hop {
-    animation: mark-hop calc(var(--dur-page) * 1.5) var(--ease-arrive);
+  /* Magnetic controls lean towards the pointer (components/pointer-light.tsx writes translate). */
+  [data-magnetic] {
+    transition: translate var(--dur-open) var(--ease-arrive);
+  }
+  .btn[data-magnetic] {
+    transition:
+      background-color var(--dur-hover) var(--ease-arrive),
+      box-shadow var(--dur-hover) var(--ease-arrive),
+      color var(--dur-hover) var(--ease-arrive),
+      scale var(--dur-press) var(--ease-arrive),
+      translate var(--dur-open) var(--ease-arrive);
+  }
+
+  /* The mark: on hover the green square tours the four squares clockwise and comes back. */
+  .group:hover .mark-x {
+    animation: mark-tour-x calc(var(--dur-page) * 2) var(--ease-swap);
+  }
+  .group:hover .mark-dot {
+    animation: mark-tour-y calc(var(--dur-page) * 2) var(--ease-swap);
   }
 }
 
@@ -648,34 +950,9 @@ button:hover > .theme-icon {
 .dg-trail {
   pointer-events: none;
 }
-/*
- * The first time the diagram scrolls into view it starts up the way the system does: consoles,
- * then the control plane, the machines, the mesh and the edge, each layer wiring to the one before.
- * Traffic starts once everything is connected. --layer is set per node and edge.
- */
-.dg[data-boot="wait"] .dg-node,
-.dg[data-boot="wait"] .dg-edge,
-.dg[data-boot="wait"] .dg-packet {
-  opacity: 0;
-}
-.dg[data-boot="run"] .dg-node {
-  animation: rise var(--dur-intro) var(--ease-arrive) backwards;
-  animation-delay: calc(var(--layer, 0) * 150ms);
-}
-.dg[data-boot="run"] .dg-edge {
-  animation: draw var(--dur-intro) var(--ease-arrive) backwards;
-  animation-delay: calc(var(--layer, 0) * 150ms + 60ms);
-}
-/* Solid links draw along their length (pathLength="1"); the dashed mesh links fade in. */
+/* Solid links draw along their length (pathLength="1"). */
 .dg-edge:not(.dg-dashed) {
   stroke-dasharray: 1;
-}
-.dg[data-boot="run"] .dg-edge.dg-dashed {
-  animation-name: fade;
-}
-.dg[data-boot="run"] .dg-packet {
-  animation: fade var(--dur-open) var(--ease-arrive) backwards;
-  animation-delay: 900ms;
 }
 
 /*
@@ -763,11 +1040,138 @@ button:hover > .theme-icon {
       animation: read-on linear both;
       animation-timeline: scroll(root);
     }
+
+    /*
+     * Content arrives as the reader reaches it, tied to the scroll: scroll back and it goes back.
+     * Ranges are in `cover` (0% = the top edge enters at the bottom of the screen); --i staggers
+     * neighbours so a row of cards arrives left to right.
+     */
+    .sw-mask {
+      clip-path: inset(-0.5em -0.25em 0 -0.25em);
+      view-timeline: --sw block;
+    }
+    .sw-word {
+      animation: word-rise var(--ease-scrub) both;
+      animation-timeline: --sw;
+      animation-range: cover calc(3% + var(--i, 0) * 2.5%) cover calc(22% + var(--i, 0) * 2.5%);
+    }
+    .rule {
+      view-timeline: --rule block;
+    }
+    .rule::before {
+      animation: rule-draw var(--ease-scrub) both;
+      animation-timeline: --rule;
+      animation-range: cover 0% cover 30%;
+    }
+    /* Rides the line's tip: the tip finishes at 30% on --ease-scrub, and so does the first 70% of
+       this range (easing applies per keyframe step), then the signal fades. */
+    .rule-packet::after {
+      animation: rule-packet var(--ease-scrub) both;
+      animation-timeline: --rule;
+      animation-range: cover 0% cover 43%;
+    }
+    .next-panel {
+      view-timeline: --next block;
+    }
+    .next-trace {
+      animation: draw var(--ease-scrub) both;
+      animation-timeline: --next;
+      animation-range: entry calc(30% + var(--i, 0) * 15%) cover calc(40% + var(--i, 0) * 6%);
+    }
+    [data-reveal] {
+      animation: reveal var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: cover calc(2% + var(--i, 0) * 3%) cover calc(24% + var(--i, 0) * 3%);
+    }
+
+    /* Screenshots and photographs: the frame opens as it arrives and the picture settles inside it,
+       landing uncropped. */
+    .frame-move {
+      view-timeline: --frame block;
+      animation: frame-open var(--ease-scrub) both;
+      animation-timeline: --frame;
+      animation-range: cover 0% cover 35%;
+    }
+    .frame-move img {
+      animation: frame-settle var(--ease-scrub) both;
+      animation-timeline: --frame;
+      animation-range: cover 0% cover 45%;
+    }
+
+    /* Read-along: words light up as they rise to mid-screen, left to right along each line. */
+    .ra-word {
+      display: inline-block;
+      animation: ra-light linear both;
+      animation-timeline: view();
+      animation-range: cover calc(24% + var(--i, 0) * 0.3%) cover calc(42% + var(--i, 0) * 0.3%);
+    }
+
+    /* The home map assembles as it scrolls in, layer by layer; traffic starts once it is wired. */
+    .dg-scrub {
+      view-timeline: --dg block;
+    }
+    .dg-scrub .dg-node {
+      animation: rise var(--ease-scrub) both;
+      animation-timeline: --dg;
+      animation-range: cover calc(6% + var(--layer, 0) * 6%) cover calc(16% + var(--layer, 0) * 6%);
+    }
+    .dg-scrub .dg-edge {
+      animation: draw linear both;
+      animation-timeline: --dg;
+      animation-range: cover calc(9% + var(--layer, 0) * 6%) cover calc(17% + var(--layer, 0) * 6%);
+    }
+    .dg-scrub .dg-edge.dg-dashed {
+      animation-name: fade;
+    }
+    .dg-scrub .dg-packet {
+      animation: fade linear both;
+      animation-timeline: --dg;
+      animation-range: cover 38% cover 42%;
+    }
+
+    /* The closing band opens out to full width; its signal lines draw in, then traffic runs.
+       Ranges in `entry` so it completes on any screen height, even at the very end of a page. */
+    .cta-band {
+      view-timeline: --cta block;
+      animation: band-open var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .trace {
+      animation: draw var(--ease-scrub) both;
+      animation-timeline: --cta;
+      animation-range: entry calc(20% + var(--i, 0) * 12%) entry calc(64% + var(--i, 0) * 12%);
+    }
+    .trace-packet {
+      animation: fade linear both;
+      animation-timeline: --cta;
+      animation-range: contain 0% contain 10%;
+    }
   }
 
-  /* Depth: on wide screens the portrait drifts down inside its frame as the page scrolls past it. */
+  /*
+   * Leaving the hero: the words lift away faster than the page and dim; on wide screens the
+   * portrait lags behind and steps back, and the picture drifts down inside its frame.
+   */
   @supports (animation-timeline: scroll()) {
+    .hero-copy {
+      animation: hero-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80vh;
+    }
     @media (min-width: 1024px) {
+      .hero-side {
+        animation: hero-side linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90vh;
+      }
+      /* The circuit lags with the portrait, so it powers down before it can drift into the next
+         section's title. */
+      .hero-circuit {
+        animation: fade-out linear both;
+        animation-timeline: scroll(root);
+        animation-range: 8vh 45vh;
+      }
       .hero-portrait img {
         animation: depth linear both;
         animation-timeline: scroll(root);
@@ -894,18 +1298,147 @@ button:hover > .theme-icon {
     translate: 0 4%;
   }
 }
-@keyframes mark-hop {
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+@keyframes rule-draw {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes rule-packet {
   0% {
-    translate: -11px -11px;
+    opacity: 1;
+    translate: -100% 0;
   }
-  30% {
-    translate: 0 -11px;
-  }
-  62% {
-    translate: -11px 0;
+  70% {
+    opacity: 1;
+    translate: 0 0;
   }
   100% {
+    opacity: 0;
     translate: 0 0;
+  }
+}
+@keyframes wire-run {
+  0% {
+    opacity: 0;
+    translate: -100% 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+@keyframes frame-open {
+  from {
+    clip-path: inset(7% 7% round 14px);
+  }
+  to {
+    clip-path: inset(0 0 round 0);
+  }
+}
+@keyframes frame-settle {
+  from {
+    scale: 1.14;
+    translate: 0 4%;
+  }
+}
+@keyframes ra-light {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes band-open {
+  from {
+    clip-path: inset(0 5% round 22px);
+  }
+  to {
+    clip-path: inset(0 0 round 22px);
+  }
+}
+@keyframes hero-leave {
+  to {
+    opacity: 0.25;
+    translate: 0 -10vh;
+  }
+}
+@keyframes hero-side {
+  to {
+    translate: 0 8vh;
+    scale: 0.94;
+  }
+}
+@keyframes mark-tour-x {
+  0% {
+    translate: var(--x0) 0;
+  }
+  25% {
+    translate: var(--x1) 0;
+  }
+  50% {
+    translate: var(--x2) 0;
+  }
+  75% {
+    translate: var(--x3) 0;
+  }
+  100% {
+    translate: var(--x0) 0;
+  }
+}
+@keyframes mark-tour-y {
+  0% {
+    translate: 0 var(--y0);
+  }
+  25% {
+    translate: 0 var(--y1);
+  }
+  50% {
+    translate: 0 var(--y2);
+  }
+  75% {
+    translate: 0 var(--y3);
+  }
+  100% {
+    translate: 0 var(--y0);
+  }
+}
+@keyframes mark-ping {
+  0% {
+    opacity: 0.55;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2;
+  }
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+@keyframes dot-in {
+  0% {
+    scale: 0;
+  }
+  60% {
+    scale: 1.2;
+  }
+  100% {
+    scale: 1;
   }
 }
 @keyframes icon-turn {
@@ -936,7 +1469,12 @@ button:hover > .theme-icon {
   ::view-transition-image-pair(*) {
     animation: none !important;
   }
-  .dg-packet {
+  .dg-packet,
+  .trace-packet,
+  .circuit-packet,
+  .wire::after,
+  .next-packet,
+  .mark-ping {
     display: none;
   }
 }

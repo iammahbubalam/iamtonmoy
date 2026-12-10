@@ -24,7 +24,7 @@ export function SystemHead({ s }: { s: System }) {
       <p className="intro-rise t-lead mt-4 max-w-[38rem]" style={after(words)}>
         {s.line}
       </p>
-      <ul style={after(words, 90)} className="intro-rise mt-8 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-3">
+      <ul style={after(words, 90)} className="intro-rise mt-8 grid gap-px overflow-clip rounded-[14px] border border-line bg-line sm:grid-cols-3">
         {s.metrics.map((m) => (
           <li key={m} className="bg-surface px-5 py-4 text-[0.9375rem] font-medium">
             {m}

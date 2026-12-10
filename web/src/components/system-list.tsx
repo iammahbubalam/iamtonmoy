@@ -6,9 +6,9 @@ import type { System } from "@/content/profile";
 /** Systems as one ruled list inside a panel. Each row opens its chapter. */
 export function SystemList({ items }: { items: System[] }) {
   return (
-    <ul className="panel divide-y divide-line overflow-hidden">
+    <ul className="panel divide-y divide-line overflow-clip">
       {items.map((s) => (
-        <li key={s.slug}>
+        <li key={s.slug} data-reveal>
           <StoryLink
             href={`/engineer/${s.slug}`}
             data-light
@@ -18,7 +18,7 @@ export function SystemList({ items }: { items: System[] }) {
             className="group grid gap-x-8 gap-y-1 p-5 transition-colors hover:bg-surface-2 md:grid-cols-[14rem_minmax(0,1fr)_auto] md:items-center md:px-6"
           >
             <span>
-              <span className="block font-semibold tracking-[-0.01em]">
+              <span className="nudge block font-semibold tracking-[-0.01em]">
                 <Morph name={`system-${s.slug}`}>
                   <span className="inline-block">{s.name}</span>
                 </Morph>

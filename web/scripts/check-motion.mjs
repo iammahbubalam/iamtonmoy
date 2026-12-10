@@ -112,6 +112,21 @@ for (const m of css.matchAll(/\[data-light[^\]]*\][^{,]*[{,]/g)) {
 }
 check(fine.length > 0, "globals.css: no (hover: hover) and (pointer: fine) block for the pointer light");
 
+// Every scroll hook the markup uses has a scroll-linked rule, inside the opt-in block.
+check(tokenBlock?.body.includes("--ease-scrub:"), "globals.css: motion token --ease-scrub missing (easing along a scroll range)");
+const scrollRules = calm.flatMap((b) =>
+  [...b.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /animation-timeline:/.test(body)).map(([, sel]) => sel.trim()),
+);
+const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy"];
+for (const h of hooks) {
+  check(scrollRules.some((s) => s.includes(h)), `globals.css: no scroll-linked rule for ${h}`);
+}
+// Hover: the rolled label is a silent copy, the magnet and the card's edge light are pointer-only.
+check(/\.roll::after\s*\{[^}]*content:\s*attr\(data-text\)\s*\/\s*""/.test(css), '.roll::after must copy the label silently: content: attr(data-text) / ""');
+check(/\[data-magnetic\]/.test(css) && [...css.matchAll(/\[data-magnetic\]/g)].every((m) => inside(m.index, fine)), "[data-magnetic] rules must sit inside (hover: hover) and (pointer: fine)");
+check(/\[data-light\]::after\s*\{[^}]*mask-composite:\s*exclude/.test(css), "[data-light]::after: no edge light (a ring masked to the border)");
+check(/\.trace-packet[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: CTA trace packets must be hidden");
+
 // --- Source ---
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
@@ -147,6 +162,57 @@ for (const f of files.filter((f) => f.endsWith("/page.tsx"))) {
 const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
 check(/introScript/.test(layout), "layout.tsx: the first-load marker script (introScript) is not in <head>");
 check(/<PointerLight\s*\/>/.test(layout), "layout.tsx: <PointerLight /> is not mounted");
+const pointer = readFileSync(join(root, "src/components/pointer-light.tsx"), "utf8");
+check(/data-magnetic/.test(pointer) && /prefersReducedMotion\(\)/.test(pointer), "pointer-light.tsx: magnetic buttons missing, or not off for reduced motion");
+
+// Signal traces: the hero circuit, the phone wire, the packet on section rules, the next-part lines.
+const readSrc = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
+check(/--color-trace:\s*light-dark\(/.test(css), "globals.css: --color-trace token missing (traces on the page)");
+check(/\.circuit-trace\s*\{[^}]*stroke-dasharray:\s*1/.test(css), ".circuit-trace must draw in by dash (stroke-dasharray: 1)");
+for (const p of [".circuit-packet", ".wire::after", ".next-packet"]) {
+  check(new RegExp(`${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^{]*\\{[^}]*display:\\s*none`).test(reducedBody), `reduced motion: ${p} must be hidden`);
+}
+const circuit = readSrc("src/components/hero-circuit.tsx");
+check(circuit.startsWith('"use client"'), "hero-circuit.tsx: missing, or not a client component");
+check(/ResizeObserver/.test(circuit), "hero-circuit.tsx: must re-route when the hero resizes");
+check(/IntersectionObserver/.test(circuit) && /pauseAnimations\(\)/.test(circuit), "hero-circuit.tsx: packets must pause while the hero is off screen");
+const circuitCode = circuit.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+check(/offsetLeft/.test(circuitCode) && !/getBoundingClientRect/.test(circuitCode), "hero-circuit.tsx: measure layout boxes (offset*), not transformed rects; the hero moves on scroll");
+const heroSrc = readSrc("src/components/hero.tsx");
+check(/<HeroCircuit\s*\/>/.test(heroSrc), "hero.tsx: <HeroCircuit /> is not mounted");
+check(/className="wire\b/.test(heroSrc), "hero.tsx: no wire beside the phone avatar");
+check(/class(Name)?="rule-packet"/.test(readSrc("src/components/section.tsx")), "section.tsx: the rule has no packet");
+check(/@keyframes rule-packet\s*\{[^@]*translate:\s*-100%/.test(css), "@keyframes rule-packet must carry the packet along the rule (translate from -100%)");
+check(/\.rule-packet::after\s*\{[^}]*animation:\s*rule-packet/.test(css), ".rule-packet::after must run rule-packet on the rule's timeline");
+check(/\.rule-packet\s*\{[^}]*overflow:\s*clip/.test(css), ".rule-packet must clip its packet (overflow: clip, never hidden)");
+check(/next-trace/.test(readSrc("src/components/next-part.tsx")), "next-part.tsx: no traces leading to the arrow");
+
+// The mark: assembles on first load, its green square glides to the current part and rings on
+// landing, tours the four squares on hover.
+const markSrc = readSrc("src/components/mark.tsx");
+check(/mark-x/.test(markSrc) && /mark-dot/.test(markSrc) && /mark-ping/.test(markSrc), "mark.tsx: the green square must be a moving tile (mark-x, mark-dot) with a landing ping (mark-ping)");
+check(/key=\{active\}/.test(markSrc), "mark.tsx: the landing ping must replay when the part changes (key={active})");
+check(/<Mark active=\{current \?\? "person"\} \/>/.test(readSrc("src/components/site-header.tsx")), "site-header.tsx: the header mark must show the current part");
+check(/\.mark-dot\s*\{[^}]*transition:\s*translate/.test(css) && /\.mark-x\s*\{[^}]*transition:\s*translate/.test(css), "the mark's green square must glide between parts (x then y)");
+check(/@keyframes mark-tour-x\s*\{[^@]*var\(--x3\)/.test(css) && /@keyframes mark-tour-y\s*\{[^@]*var\(--y3\)/.test(css), "mark tour keyframes must route through all four squares (--x1..--x3, --y1..--y3)");
+check(/\.group:hover \.mark-x\s*\{[^}]*animation:\s*mark-tour-x/.test(css), "hover: the mark's green square must tour the four squares");
+check(/:root\[data-intro\] \.site-header \.mark-tile\s*\{[^}]*animation/.test(css), "first load: the header mark must assemble");
+check(/\.mark-ping[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: the mark's landing ping must be hidden");
+check(!/mark-hop/.test(css), "globals.css: the old mark-hop is replaced by the tour");
+
+// Smooth scrolling (Lenis): wheel and trackpad only, off for reduced motion, native anchors and touch.
+check(deps.includes("lenis"), "package.json: lenis is not a dependency");
+const smoothPath = join(root, "src/components/smooth-scroll.tsx");
+const smooth = existsSync(smoothPath) ? readFileSync(smoothPath, "utf8") : "";
+check(smooth.startsWith('"use client"'), "smooth-scroll.tsx: missing, or not a client component");
+check(/from "lenis"/.test(smooth), "smooth-scroll.tsx: does not use Lenis");
+check(/prefersReducedMotion\(\)/.test(smooth) && /addEventListener\("change"/.test(smooth), "smooth-scroll.tsx: must stay off under reduced motion and follow the setting when it changes");
+check(/\.destroy\(\)/.test(smooth), "smooth-scroll.tsx: the Lenis instance is never destroyed");
+check(!/anchors:\s*true/.test(smooth) && !/syncTouch:\s*true/.test(smooth), "smooth-scroll.tsx: anchor jumps stay native (the skip link must move focus) and touch stays native");
+check(/allowNestedScroll:\s*true/.test(smooth), "smooth-scroll.tsx: nested scroll boxes must scroll natively (allowNestedScroll: true)");
+check(/stopInertiaOnNavigate:\s*true/.test(smooth), "smooth-scroll.tsx: momentum must stop when a link is clicked (stopInertiaOnNavigate: true)");
+check(/<SmoothScroll\s*\/>/.test(layout), "layout.tsx: <SmoothScroll /> is not mounted");
+check(/import "lenis\/dist\/lenis\.css"/.test(layout), "layout.tsx: lenis/dist/lenis.css is not imported");
 
 // --- Built output ---
 const built = (p) => join(root, ".next/server/app", p);
@@ -158,12 +224,91 @@ if (existsSync(built("index.html"))) {
   check(/class="intro-word"/.test(eng), "engineer: part title is not split for the first-load reveal");
   check(/data-light/.test(home) && /data-light/.test(eng), "home, engineer: cards carry no pointer light");
   check(/class="pass pass-/.test(home), "home: arrows do not pass through on hover");
-  check(/class="mark-hop/.test(home), "home: the mark has no hover step");
+  check(/class="mark-dot/.test(home) && (home.match(/class="mark-tile/g) ?? []).length >= 4, "home: the mark has no moving green square over its four tiles");
   const person = readFileSync(built("person.html"), "utf8");
   check(/class="record /.test(person) && (person.match(/rec-dot/g) ?? []).length >= 4, "person: the record has no timeline rail and dots");
   const chapter = readFileSync(built("engineer/kommerz.html"), "utf8");
   check(/read-progress/.test(chapter), "system chapter: no reading progress line");
   check(/hero-portrait/.test(home), "home: portrait has no scroll depth hook");
+  // Scroll: titles rise word by word, blocks cascade in, the diagram assembles, the CTA opens with traces.
+  for (const [hook, re] of [
+    ["hero-copy", /class="hero-copy/],
+    ["scroll words", /class="sw-word"/],
+    ["reveals", /data-reveal/],
+    ["diagram build", /dg-scrub/],
+    ["CTA band", /cta-band/],
+    ["CTA traces", /class="trace /],
+    ["magnetic buttons", /data-magnetic/],
+    ["rolled labels", /class="roll"/],
+  ]) {
+    check(re.test(home), `home: no ${hook}`);
+  }
+  for (const [hook, re] of [
+    ["section rule", /class="rule /],
+    ["scroll words", /class="sw-word"/],
+    ["reveals", /data-reveal/],
+    ["moving frames", /frame-move/],
+  ]) {
+    check(re.test(eng), `engineer: no ${hook}`);
+  }
+  check((person.match(/class="ra-word"/g) ?? []).length >= 40, "person: the story is not set for read-along");
+
+  // A view timeline follows the nearest scroll container, and overflow: hidden makes one. A hook
+  // under such an ancestor is tied to a box that never scrolls, so it sits frozen. Use overflow-clip.
+  const voids = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  const traps = (html) => {
+    const out = [];
+    const stack = [];
+    const re = /<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+    for (const m of html.matchAll(re)) {
+      const [, , close, tag, attrs = ""] = m;
+      if (!tag) continue;
+      if (close) {
+        const i = stack.findLastIndex((e) => e.tag === tag);
+        if (i >= 0) stack.length = i;
+        continue;
+      }
+      const cls = attrs.match(/\bclass="([^"]*)"/)?.[1] ?? "";
+      const hook = /\bdata-reveal\b/.test(attrs) || /\b(sw-mask|ra-word|frame-move|dg-scrub|cta-band|rec-dot)\b/.test(cls);
+      if (hook && stack.some((e) => e.scroller)) out.push(`<${tag} class="${cls.slice(0, 50)}">`);
+      if (!voids.has(tag) && !attrs.trimEnd().endsWith("/")) {
+        stack.push({ tag, scroller: /\boverflow(-[xy])?-(hidden|auto|scroll)\b/.test(cls) });
+      }
+    }
+    return out;
+  };
+  // Unlayered CSS beats Tailwind utilities, so a class here that sets display would override
+  // `hidden` / `md:hidden` on the same element. Such classes belong in @layer components.
+  let unlayered = css;
+  for (const b of blocks(css, /@layer\s+[\w-]+\s*(?=\{)/g).sort((a, b) => b.start - a.start)) {
+    unlayered = unlayered.slice(0, b.start) + unlayered.slice(b.end);
+  }
+  const displayClasses = new Set(
+    [...unlayered.matchAll(/(?:^|[{}])\s*\.([\w-]+)\s*\{([^{}]*)\}/g)].filter(([, , body]) => /(^|;)\s*display\s*:/.test(body)).map(([, c]) => c),
+  );
+  const displayUtil = /^(?:[\w-]+:)*(hidden|block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents)$/;
+
+  for (const page of ["index", "founder", "engineer", "researcher", "person", "engineer/zendevz", "engineer/kommerz"]) {
+    const html = readFileSync(built(`${page}.html`), "utf8");
+    const found = traps(html);
+    check(found.length === 0, `${page}: ${found.length} scroll hook(s) inside an overflow-hidden/auto box, frozen: ${[...new Set(found)].slice(0, 3).join(" ")}`);
+    const clashes = new Set();
+    for (const [, cls] of html.matchAll(/\bclass="([^"]*)"/g)) {
+      const list = cls.split(/\s+/);
+      const own = list.find((c) => displayClasses.has(c));
+      const util = list.find((c) => displayUtil.test(c));
+      if (own && util) clashes.add(`.${own} + ${util}`);
+    }
+    check(clashes.size === 0, `${page}: unlayered display overrides Tailwind display utilities: ${[...clashes].join(", ")}`);
+  }
+
+  const builtCss = walk(join(root, ".next/static"))
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
+  check(/html\.lenis/.test(builtCss), "built CSS: the Lenis stylesheet is missing");
+  check(/class="hero-circuit\b/.test(home), "home: the hero circuit is not rendered");
+  check(/class="rule-packet"/.test(eng), "engineer: section rules carry no packet");
 } else {
   fail.push("No build output: run pnpm build first");
 }

@@ -132,6 +132,11 @@ for (const file of await walk(root)) {
   const text = await readFile(file, "utf8");
   const name = file.slice(root.length);
   if (/hire me/i.test(text)) failures.push(`${name}: contains "hire me"`);
+  // No sign-off slogans ("Made in Dhaka", "Built with love", "Crafted in ...").
+  const slogan = text.match(/\b(made|built|crafted|designed|handmade)\s+(in|with)\s+(love|care|dhaka|bangladesh)\b/i);
+  if (slogan) failures.push(`${name}: sign-off slogan "${slogan[0]}"`);
+  // The footer signs off with name and role only; where he is lives in the hero and the bio.
+  if (/Dhaka|Bangladesh/.test(text.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "")) failures.push(`${name}: footer mentions the location`);
   if (/uppercase/.test(text)) failures.push(`${name}: uses an all-caps label`);
   if (/font-mono/.test(text)) failures.push(`${name}: uses a monospace label`);
 }

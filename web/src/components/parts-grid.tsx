@@ -1,6 +1,8 @@
 import { StoryLink } from "@/components/story-link";
 import { Morph } from "@/components/page-transition";
+import type { CSSProperties } from "react";
 import { PassArrow } from "@/components/icons";
+import { ScrollWords } from "@/components/scroll-text";
 import { parts } from "@/content/profile";
 
 /** The whole story at a glance: four parts, everything in each one named. */
@@ -9,17 +11,19 @@ export function PartsGrid() {
     <section aria-labelledby="parts-title" className="wrap pb-16 md:pb-24">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="parts-title" className="t-h2">
-          The story, in four parts
+          <ScrollWords text="The story, in four parts" />
         </h2>
-        <p className="t-meta">Every company, system, paper and role.</p>
+        <p data-reveal className="t-meta" style={{ "--i": 2 } as CSSProperties}>Every company, system, paper and role.</p>
       </div>
 
-      <ul className="mt-6 grid gap-px overflow-hidden rounded-[18px] border border-line bg-line md:mt-8 md:grid-cols-2">
-        {parts.map((p) => (
+      <ul className="mt-6 grid gap-px overflow-clip rounded-[18px] border border-line bg-line md:mt-8 md:grid-cols-2">
+        {parts.map((p, i) => (
           <li key={p.id} className="bg-surface">
             <StoryLink
               href={p.href}
               data-light
+              data-reveal
+              style={{ "--i": i % 2 } as CSSProperties}
               className="group flex h-full flex-col p-6 transition-colors hover:bg-surface-2 focus-visible:-outline-offset-2 md:min-h-[19rem] md:p-8"
             >
               <span className="flex items-center justify-between">

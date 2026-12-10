@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { subsystems } from "@/content/profile";
-import { prefersReducedMotion } from "@/lib/motion";
 
 /* One vertical layout that reads at phone width and sits beside the detail panel on desktop.
    Layers, top to bottom: consoles, control, contributed machines, mesh, edge. */
 
-/* layer: start-up order, top to bottom (globals.css .dg[data-boot]). */
+/* layer: build order, top to bottom, when the map assembles on scroll (globals.css .dg-scrub). */
 type Box = { key: string; id: string; x: number; y: number; w: number; h: number; layer: number; sub?: string; pill?: boolean };
 
 const boxes: Box[] = [
@@ -48,48 +47,21 @@ const captions = [
 ];
 
 /**
- * The first time the map scrolls into view, it starts up layer by layer (globals.css .dg[data-boot]).
- * A map already on screen when the page loads is left as rendered, so nothing blinks out and back.
+ * `scrub`: the map assembles as it scrolls into view, layer by layer, the way the system starts:
+ * consoles, control plane, machines, mesh, edge; traffic starts once everything is wired
+ * (globals.css .dg-scrub). Used where the map sits below the fold.
  */
-function useStartUp() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion() || el.getBoundingClientRect().top < innerHeight) return;
-    el.dataset.boot = "wait";
-    let settle: ReturnType<typeof setTimeout> | undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        el.dataset.boot = "run";
-        // After the last layer lands, later selections draw their traffic straight away.
-        settle = setTimeout(() => delete el.dataset.boot, 1800);
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      clearTimeout(settle);
-      delete el.dataset.boot;
-    };
-  }, []);
-  return ref;
-}
-
-export function ZendevzDiagram() {
+export function ZendevzDiagram({ scrub = false }: { scrub?: boolean }) {
   const [active, setActive] = useState("zenager");
   const byId = Object.fromEntries(subsystems.map((s) => [s.id, s]));
   const current = byId[active];
-  const map = useStartUp();
   // Pointing at a part (mouse only) previews the parts it talks to; the rest steps back.
   const [hover, setHover] = useState<string | null>(null);
   const near = hover ? new Set(edges.filter((e) => e.on.includes(hover)).flatMap((e) => e.on)) : null;
 
   return (
-    <div className="panel grid overflow-hidden md:grid-cols-12">
-      <div ref={map} className="dg border-b border-line px-3 py-5 sm:p-8 md:col-span-7 md:border-b-0 md:border-r">
+    <div className="panel grid overflow-clip md:grid-cols-12">
+      <div className={`dg ${scrub ? "dg-scrub " : ""}border-b border-line px-3 py-5 sm:p-8 md:col-span-7 md:border-b-0 md:border-r`}>
         <svg
           viewBox="-2 0 404 512"
           className="mx-auto block h-auto w-full max-w-[26rem]"
@@ -102,12 +74,11 @@ export function ZendevzDiagram() {
             </text>
           ))}
 
-          {edges.map((e, i) => {
+          {edges.map((e) => {
             const on = e.on.includes(active);
             return (
               <g key={e.d}>
                 <path
-                  id={`dg-e${i}`}
                   d={e.d}
                   className={e.dashed ? "dg-edge dg-dashed" : "dg-edge"}
                   data-on={on}
@@ -121,9 +92,12 @@ export function ZendevzDiagram() {
                 {on &&
                   trail.map((t, k) => (
                     <circle key={k} r={t.r} opacity={t.o} className={k ? "dg-packet dg-trail fill-accent" : "dg-packet fill-accent"}>
-                      <animateMotion dur={`${e.dur}s`} begin={`${-(trail.length - 1 - k) * 0.07}s`} repeatCount="indefinite">
-                        <mpath href={`#dg-e${i}`} />
-                      </animateMotion>
+                      <animateMotion
+                        dur={`${e.dur}s`}
+                        begin={`${-(trail.length - 1 - k) * 0.07}s`}
+                        repeatCount="indefinite"
+                        path={e.d}
+                      />
                     </circle>
                   ))}
               </g>

@@ -3,9 +3,11 @@ import { Mona_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PointerLight } from "@/components/pointer-light";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { intro, site } from "@/content/profile";
 import { themeColors, themeScript } from "@/lib/theme";
 import { introScript } from "@/lib/motion";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const mona = Mona_Sans({
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SiteFooter />
         <PointerLight />
+        <SmoothScroll />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

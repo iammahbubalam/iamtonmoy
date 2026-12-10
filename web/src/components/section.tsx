@@ -1,4 +1,10 @@
-/** A titled section on a part page. */
+import type { CSSProperties } from "react";
+import { ScrollWords } from "@/components/scroll-text";
+
+/**
+ * A titled section on a part page. As it scrolls in, its rule draws across with a signal riding the
+ * tip, the title rises word by word and the note under it follows (globals.css .rule).
+ */
 export function Section({
   id,
   title,
@@ -14,12 +20,17 @@ export function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="wrap pb-16 md:pb-24">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t border-line pt-8 md:pt-10">
+      <div className="rule flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8 md:pt-10">
+        <span className="rule-packet" aria-hidden="true" />
         <div>
           <h2 id={`${id}-title`} className="t-h2">
-            {title}
+            <ScrollWords text={title} />
           </h2>
-          {meta && <p className="t-meta mt-2 max-w-[34rem]">{meta}</p>}
+          {meta && (
+            <p data-reveal className="t-meta mt-2 max-w-[34rem]" style={{ "--i": 2 } as CSSProperties}>
+              {meta}
+            </p>
+          )}
         </div>
         {action}
       </div>

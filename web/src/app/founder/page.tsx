@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageTransition } from "@/components/page-transition";
@@ -6,6 +7,7 @@ import { PartHeader } from "@/components/part-header";
 import { Section } from "@/components/section";
 import { NextPart } from "@/components/next-part";
 import { PassArrow } from "@/components/icons";
+import { Roll } from "@/components/roll";
 import { shots } from "@/components/shots";
 import { companies, partOf, projectSteps } from "@/content/profile";
 
@@ -26,7 +28,7 @@ export default function FounderPage() {
         <Section id="companies" title="Companies">
           <div className="space-y-4 md:space-y-6">
             {companies.map((c) => (
-              <article id={c.id} key={c.id} className="panel grid overflow-hidden md:grid-cols-12">
+              <article id={c.id} key={c.id} data-reveal className="panel grid overflow-clip md:grid-cols-12">
                 <div className="flex flex-col p-6 md:col-span-6 md:p-8">
                   <p className="t-meta">{c.role}</p>
                   <h3 className="t-h2 mt-1">{c.name}</h3>
@@ -43,12 +45,12 @@ export default function FounderPage() {
 
                   <div className="mt-6 flex flex-wrap gap-2.5 md:mt-auto md:pt-8">
                     {c.id === "agnos" ? (
-                      <StoryLink href="/contact" className="btn btn-primary">
-                        Start a project
+                      <StoryLink href="/contact" data-magnetic className="btn btn-primary">
+                        <Roll>Start a project</Roll>
                       </StoryLink>
                     ) : (
-                      <StoryLink href="/engineer/zendevz" className="btn btn-primary">
-                        How it works
+                      <StoryLink href="/engineer/zendevz" data-magnetic className="btn btn-primary">
+                        <Roll>How it works</Roll>
                       </StoryLink>
                     )}
                     <a href={c.href} target="_blank" rel="noopener" className="btn btn-secondary">
@@ -65,13 +67,15 @@ export default function FounderPage() {
                   aria-hidden="true"
                   className="relative block border-t border-line bg-bg p-4 md:col-span-6 md:border-l md:border-t-0 md:p-6"
                 >
-                  <Image
-                    src={shots[c.shot]}
-                    alt=""
-                    placeholder="blur"
-                    sizes="(min-width: 768px) 560px, 100vw"
-                    className="aspect-[16/10] w-full rounded-[10px] border border-line object-cover object-top md:h-full md:aspect-auto"
-                  />
+                  <span className="frame-move block overflow-clip rounded-[10px] border border-line md:h-full">
+                    <Image
+                      src={shots[c.shot]}
+                      alt=""
+                      placeholder="blur"
+                      sizes="(min-width: 768px) 560px, 100vw"
+                      className="aspect-[16/10] w-full object-cover object-top md:h-full md:aspect-auto"
+                    />
+                  </span>
                 </a>
               </article>
             ))}
@@ -79,14 +83,16 @@ export default function FounderPage() {
         </Section>
 
         <Section id="how" title="How a project starts" meta="Briefs go to Agnos Limited. I read every one myself.">
-          <ol className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
+          <ol className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
             {projectSteps.map((s, i) => (
               <li key={s.title} className="bg-surface p-6">
-                <span className="t-num grid size-7 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-accent">
-                  {i + 1}
-                </span>
-                <p className="mt-4 font-medium">{s.title}</p>
-                <p className="t-meta mt-1">{s.text}</p>
+                <div data-reveal style={{ "--i": i } as CSSProperties}>
+                  <span className="t-num grid size-7 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-accent">
+                    {i + 1}
+                  </span>
+                  <p className="mt-4 font-medium">{s.title}</p>
+                  <p className="t-meta mt-1">{s.text}</p>
+                </div>
               </li>
             ))}
           </ol>

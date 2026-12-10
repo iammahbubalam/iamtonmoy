@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/page-transition";
 import { PartHeader } from "@/components/part-header";
@@ -38,11 +39,13 @@ export default function ResearcherPage() {
         <PartHeader id="researcher" />
 
         <Section id="areas" title="Research areas">
-          <ul className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
-            {themes.map((t) => (
+          <ul className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
+            {themes.map((t, i) => (
               <li key={t.title} className="bg-surface p-6">
-                <p className="font-medium">{t.title}</p>
-                <p className="t-meta mt-1">{t.text}</p>
+                <div data-reveal style={{ "--i": i } as CSSProperties}>
+                  <p className="font-medium">{t.title}</p>
+                  <p className="t-meta mt-1">{t.text}</p>
+                </div>
               </li>
             ))}
           </ul>

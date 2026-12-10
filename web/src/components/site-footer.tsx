@@ -12,7 +12,7 @@ export function SiteFooter() {
             {site.name}
           </p>
           <p className="t-meta mt-3 max-w-[18rem]">
-            {site.role}. {site.location}.
+            {site.role}.
           </p>
           <a href={`mailto:${site.email}`} className="link mt-4 inline-block text-[0.9375rem]">
             {site.email}
@@ -24,13 +24,13 @@ export function SiteFooter() {
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-[0.9375rem]">
             {parts.map((p) => (
               <li key={p.id}>
-                <StoryLink href={p.href} className="text-ink-2 transition-colors hover:text-ink">
+                <StoryLink href={p.href} className="link-reveal text-ink-2 hover:text-ink">
                   {p.nav}
                 </StoryLink>
               </li>
             ))}
             <li>
-              <StoryLink href="/contact" className="text-ink-2 transition-colors hover:text-ink">
+              <StoryLink href="/contact" className="link-reveal text-ink-2 hover:text-ink">
                 Start a project
               </StoryLink>
             </li>
@@ -42,22 +42,21 @@ export function SiteFooter() {
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-[0.9375rem]">
             {site.socials.map((s) => (
               <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noopener me" className="text-ink-2 transition-colors hover:text-ink">
+                <a href={s.href} target="_blank" rel="noopener me" className="link-reveal text-ink-2 hover:text-ink">
                   {s.label}
                 </a>
               </li>
             ))}
             <li>
-              <a href={site.cv} download className="text-ink-2 transition-colors hover:text-ink">
+              <a href={site.cv} download className="link-reveal text-ink-2 hover:text-ink">
                 CV
               </a>
             </li>
           </ul>
         </div>
       </div>
-      <div className="wrap flex flex-wrap justify-between gap-2 border-t border-line py-6">
+      <div className="wrap border-t border-line py-6">
         <p className="t-meta">&copy; 2026 {site.fullName}</p>
-        <p className="t-meta">Made in Dhaka.</p>
       </div>
     </footer>
   );
