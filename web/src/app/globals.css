@@ -51,6 +51,7 @@
   --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1); /* settling into place: fast start, long soft landing */
   --ease-leave: cubic-bezier(0.55, 0, 1, 0.45); /* getting out of the way */
   --ease-swap: cubic-bezier(0.65, 0, 0.35, 1); /* one state replacing another in place */
+  --ease-sheet: cubic-bezier(0.45, 0, 0.1, 1); /* a page sheet crossing the screen: leaves at once, glides in */
   --ease-scrub: cubic-bezier(0.33, 1, 0.68, 1); /* along a scroll range: moves with the scroll, eases into place */
   --dur-press: 120ms;
   --dur-leave: 150ms;
@@ -186,6 +187,9 @@ body {
     font-weight: 550;
     letter-spacing: -0.005em;
     white-space: nowrap;
+    /* The glint that crosses a button on hover (see .btn::after) stays inside its edge. */
+    position: relative;
+    overflow: clip;
     transition:
       background-color var(--dur-hover) var(--ease-arrive),
       box-shadow var(--dur-hover) var(--ease-arrive),
@@ -329,9 +333,9 @@ body {
   }
 
   /*
-   * On a phone the design is centred, not flush left: text centres, and a child that carries its own
-   * max-width centres its box with it. Put it on a block (never a grid), so each child still fills
-   * the column. Reading text inside a panel opts back out where it must stay left.
+   * Everything sits on one left edge on a phone, except the home hero, which is one centred
+   * composition: there, text centres and a child that carries its own max-width centres its box
+   * with it. Put it on a block (never a grid), so each child still fills the column.
    */
   @media (max-width: 767px) {
     .center-sm {
@@ -512,43 +516,60 @@ details:not(.menu):not([open]) > :not(summary) {
   animation: none;
 }
 /*
- * Opacity and movement run separately so the two pages never show through each other: the old
- * page is gone within --dur-leave, the new one starts moving at once but only becomes visible
- * after that, and keeps settling for the length of --dur-page.
+ * Content that arrives with no direction (a chapter that streamed in after the navigation, or a
+ * link into the middle of a page): opacity and movement run separately so the two pages never show
+ * through each other. The old page is gone within --dur-leave, the new one starts moving at once
+ * but only becomes visible after that, and keeps settling for the length of --dur-page.
  */
-::view-transition-old(.nav-forward),
-::view-transition-old(.nav-back),
 ::view-transition-old(.page-arrive) {
   animation:
     fade-out var(--dur-leave) var(--ease-leave) both,
     shift-out var(--dur-page) var(--ease-leave) both;
 }
-::view-transition-new(.nav-forward),
-::view-transition-new(.nav-back),
 ::view-transition-new(.page-arrive) {
+  --page-rise: 0.75rem;
   animation:
     fade var(--dur-hover) var(--ease-arrive) var(--dur-leave) both,
     shift-in var(--dur-page) var(--ease-arrive) both;
 }
-/* No direction: content that streamed in after the navigation rises into place. */
-::view-transition-new(.page-arrive) {
-  --page-rise: 0.75rem;
+/*
+ * Moving through the story: the next part is a sheet. Going forward it rises from the bottom of the
+ * screen over the page you were on; going back it drops from the top. The page underneath steps
+ * back and dims as it is covered. The sheet is opaque (the page's own colour), and both pages blend
+ * normally: the default additive blend would brighten wherever they overlap. A page snapshot is the
+ * whole page, so the sheet's edge is measured from the screen (100svh), not the page's height.
+ */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back),
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation: recede-away calc(var(--dur-page) * 1.4) var(--ease-sheet) both;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  background: var(--color-bg);
 }
 ::view-transition-old(.nav-forward) {
-  --page-shift: -1.5rem;
-}
-::view-transition-new(.nav-forward) {
-  --page-shift: 2rem;
+  --cover-lift: -9vh;
 }
 ::view-transition-old(.nav-back) {
-  --page-shift: 1.5rem;
+  --cover-lift: 9vh;
+}
+::view-transition-new(.nav-forward) {
+  animation: cover-up calc(var(--dur-page) * 1.4) var(--ease-sheet) both;
 }
 ::view-transition-new(.nav-back) {
-  --page-shift: -2rem;
+  animation: cover-down calc(var(--dur-page) * 1.4) var(--ease-sheet) both;
 }
 ::view-transition-group(.morph) {
   animation-duration: var(--dur-page);
   animation-timing-function: var(--ease-arrive);
+  /* Above the arriving sheet: a title keeps travelling in front of the page that covers its old place. */
+  z-index: 50;
 }
 /* A named title with no partner on the other page leaves or arrives with the page around it. */
 :root:active-view-transition-type(nav-forward) {
@@ -808,6 +829,13 @@ details:not(.menu):not([open]) > :not(summary) {
 }
 :root[data-intro] .hero-side::after {
   animation-delay: calc(var(--dur-intro) * 0.7);
+}
+
+/* First load: the header's links and tools drop in one after another, as the mark assembles. */
+:root[data-intro] .site-header nav ul > li,
+:root[data-intro] .site-header .header-tools {
+  animation: nav-drop calc(var(--dur-intro) * 0.8) var(--ease-arrive) backwards;
+  animation-delay: calc(260ms + var(--i, 4) * 70ms);
 }
 
 /* The company he is known for, as a card on the arch's edge. */
@@ -1511,6 +1539,50 @@ button:hover > .theme-icon {
       translate var(--dur-open) var(--ease-arrive);
   }
 
+  /* A glint crosses a button once each time the pointer arrives on it. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, var(--btn-glint, rgb(255 255 255 / 0.34)) 50%, transparent 62%);
+    translate: -120% 0;
+  }
+  .btn-secondary {
+    --btn-glint: var(--color-glow);
+  }
+  .btn.bg-white {
+    --btn-glint: rgb(0 106 78 / 0.16);
+  }
+  .btn:hover::after {
+    animation: sheen calc(var(--dur-page) * 1.4) var(--ease-arrive) both;
+  }
+
+  /* A list leans in to the row under the pointer: the others step back. */
+  .panel > li > a {
+    transition: opacity var(--dur-open) var(--ease-arrive);
+  }
+  .panel:has(> li > a:hover) > li:not(:hover) > a {
+    opacity: 0.5;
+  }
+
+  /*
+   * Visual cards lean to the pointer, in perspective, away from the side it is on
+   * (components/pointer-light.tsx writes --tx and --ty, -1 to 1 across the card). A mouse only,
+   * and only for people who allow motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-tilt] {
+      transition-property: transform, translate, box-shadow, border-color, background-color;
+      transition-duration: var(--dur-open);
+      transition-timing-function: var(--ease-arrive);
+    }
+    /* Only while pointed at: at rest there is no transform, so text stays crisp and nothing is promoted. */
+    [data-tilt]:hover {
+      transform: perspective(64rem) rotateX(calc(var(--ty, 0) * -3.5deg)) rotateY(calc(var(--tx, 0) * 4.5deg));
+    }
+  }
+
   /* The mark: on hover the green square tours the four squares clockwise and comes back. */
   .group:hover .mark-x {
     animation: mark-tour-x calc(var(--dur-page) * 2) var(--ease-swap);
@@ -1663,6 +1735,22 @@ button:hover > .theme-icon {
       pointer-events: none;
       animation: read-on linear both;
       animation-timeline: scroll(root);
+    }
+
+    /*
+     * A part's stage has depth: as the page scrolls away, the words on it (near) rise a little faster
+     * than the page and the drawing (far) a little slower, so the two part company over the first
+     * screen of scrolling.
+     */
+    .page-stage .stage-copy {
+      animation: drift-near linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .page-stage .stage-art {
+      animation: drift-far linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
     }
 
     /*
@@ -1887,6 +1975,13 @@ button:hover > .theme-icon {
       animation: tick-in var(--ease-scrub) both;
       animation-timeline: --b;
       animation-range: entry 0% entry 80%;
+    }
+
+    /* The brief form assembles field by field as the reader scrolls down to it. */
+    [data-page="contact"] form > * {
+      animation: field-in var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 26%;
     }
 
     [data-page="contact"] .steps-v > li {
@@ -2387,6 +2482,54 @@ button:hover > .theme-icon {
     translate: var(--page-shift, 0) var(--page-rise, 0);
   }
 }
+@keyframes sheen {
+  to {
+    translate: 120% 0;
+  }
+}
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+@keyframes drift-near {
+  to {
+    translate: 0 -1.25rem;
+  }
+}
+@keyframes drift-far {
+  to {
+    translate: 0 2rem;
+  }
+}
+@keyframes cover-up {
+  from {
+    clip-path: inset(100svh 0 0 0 round 28px 28px 0 0);
+    translate: 0 4rem;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+    translate: 0 0;
+  }
+}
+@keyframes cover-down {
+  from {
+    clip-path: inset(0 0 100% 0 round 0 0 28px 28px);
+    translate: 0 -4rem;
+  }
+  to {
+    clip-path: inset(0 0 calc(100% - 100svh) 0 round 0);
+    translate: 0 0;
+  }
+}
+@keyframes recede-away {
+  to {
+    scale: 0.96;
+    translate: 0 var(--cover-lift, 0);
+    filter: brightness(0.6);
+  }
+}
 @keyframes morph-soften {
   40% {
     filter: blur(1.5px);
@@ -2634,6 +2777,12 @@ button:hover > .theme-icon {
     translate: 0 -0.75rem;
   }
 }
+@keyframes field-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
 @keyframes chip-pop {
   40% {
     scale: 1.08;
@@ -2688,7 +2837,8 @@ button:hover > .theme-icon {
   .trace-packet,
   .circuit-packet,
   .next-packet,
-  .mark-ping {
+  .mark-ping,
+  .btn::after {
     display: none;
   }
 }

@@ -12,7 +12,9 @@ const PULL = { x: 6, y: 4 };
  * - a soft light, and a light on the edge, follow the pointer across any `[data-light]` surface,
  *   which also gets the pointer's place across it (--nx, --ny) for layers that drift against it;
  * - a `[data-magnetic]` control leans a few pixels towards the pointer, and settles back when it
- *   leaves. Off for reduced motion.
+ *   leaves. Off for reduced motion;
+ * - a `[data-tilt]` card is told where the pointer is across it (--tx, --ty, -1 to 1) and the CSS
+ *   turns it in perspective; it lies flat again when the pointer goes. Off for reduced motion.
  * Touch screens have no hover to answer, so nothing runs there.
  */
 export function PointerLight() {
@@ -23,11 +25,17 @@ export function PointerLight() {
     let last: PointerEvent | null = null;
     let pulled: HTMLElement | null = null;
     let leaning: HTMLElement | null = null;
+    let tilted: HTMLElement | null = null;
 
     const release = () => {
       if (pulled) pulled.style.translate = "";
       pulled = null;
       settle();
+    };
+    const lieFlat = () => {
+      tilted?.style.removeProperty("--tx");
+      tilted?.style.removeProperty("--ty");
+      tilted = null;
     };
     // A surface the pointer has left lets its drifting layers come back to rest.
     const settle = () => {
@@ -53,6 +61,15 @@ export function PointerLight() {
         leaning = lit;
       }
 
+      const tilt = still ? null : (target?.closest<HTMLElement>("[data-tilt]") ?? null);
+      if (tilt !== tilted) lieFlat();
+      if (tilt) {
+        const box = tilt.getBoundingClientRect();
+        tilt.style.setProperty("--tx", (((last.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+        tilt.style.setProperty("--ty", (((last.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+        tilted = tilt;
+      }
+
       const magnet = still ? null : (target?.closest<HTMLElement>("[data-magnetic]") ?? null);
       if (magnet !== pulled) release();
       if (!magnet) return;
@@ -72,7 +89,9 @@ export function PointerLight() {
     };
     // Leaving the window: let go of whatever was leaning.
     const out = (e: PointerEvent) => {
-      if (!e.relatedTarget) release();
+      if (e.relatedTarget) return;
+      release();
+      lieFlat();
     };
 
     addEventListener("pointermove", move, { passive: true });
@@ -82,6 +101,7 @@ export function PointerLight() {
       removeEventListener("pointerout", out);
       cancelAnimationFrame(frame);
       release();
+      lieFlat();
     };
   }, []);
   return null;

@@ -35,7 +35,7 @@ export function PartHeader({ id }: { id: PartId }) {
   return (
     <header className="wrap pb-12 pt-3 md:pb-16">
       <div data-scene={id} className="stage page-stage grid items-center gap-8 px-6 py-8 md:gap-10 md:px-10 md:py-12 lg:grid-cols-12 lg:gap-x-12 lg:px-14 lg:py-14">
-        <div className="lg:col-span-6">
+        <div className="stage-copy lg:col-span-6">
           <p className="intro-rise t-meta t-num">Part {p.n} of IV</p>
           <h1 className="t-h1 mt-3 md:mt-4">
             <Morph name={`part-${id}`}>
@@ -48,7 +48,7 @@ export function PartHeader({ id }: { id: PartId }) {
             {p.lead}
           </p>
         </div>
-        <div className="intro-rise lg:col-span-6" style={after(words, 60)}>
+        <div className="stage-art intro-rise lg:col-span-6" style={after(words, 60)}>
           <ChapterArt id={id} />
         </div>
       </div>

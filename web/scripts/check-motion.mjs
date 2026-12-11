@@ -16,7 +16,8 @@ const cases = [
   ["/", "/engineer", ["nav-forward"]],
   ["/researcher", "/founder", ["nav-back"]],
   ["/engineer", "/engineer/rokomferi", ["nav-forward"]],
-  ["/engineer/rokomferi", "/engineer#systems", ["nav-back"]],
+  ["/engineer/rokomferi", "/engineer#systems", []],
+  ["/engineer/rokomferi", "/engineer", ["nav-back"]],
   ["/person", "/contact", ["nav-forward"]],
   ["/contact", "/", ["nav-back"]],
   ["/founder/", "/engineer?x=1", ["nav-forward"]],
@@ -47,7 +48,7 @@ function blocks(src, re) {
   return out;
 }
 
-const tokenNames = ["--ease-arrive", "--ease-leave", "--ease-swap", "--dur-press", "--dur-hover", "--dur-open", "--dur-page", "--dur-intro"];
+const tokenNames = ["--ease-arrive", "--ease-leave", "--ease-swap", "--ease-sheet", "--dur-press", "--dur-hover", "--dur-open", "--dur-page", "--dur-intro"];
 const tokenBlock = blocks(css, /:root\s*(?=\{)/g).find((b) => b.body.includes("--ease-arrive"));
 check(tokenBlock, "globals.css: no :root block defines the motion tokens");
 for (const t of tokenNames) check(tokenBlock?.body.includes(`${t}:`), `globals.css: motion token ${t} missing`);
@@ -117,7 +118,7 @@ check(tokenBlock?.body.includes("--ease-scrub:"), "globals.css: motion token --e
 const scrollRules = calm.flatMap((b) =>
   [...b.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /animation-timeline:/.test(body)).map(([, sel]) => sel.trim()),
 );
-const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy", ".chapter-art", ".social-row", ".live-url", ".step-bar", ".step-badge", ".venue-stamp", ".bullet-dot", ".steps-v", ".principles", ".skill-row > dt"];
+const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy", ".chapter-art", ".social-row", ".live-url", ".step-bar", ".step-badge", ".venue-stamp", ".bullet-dot", ".steps-v", ".principles", ".skill-row > dt", ".stage-copy", ".stage-art"];
 for (const h of hooks) {
   check(scrollRules.some((s) => s.includes(h)), `globals.css: no scroll-linked rule for ${h}`);
 }
@@ -328,6 +329,68 @@ check(/\.hero-copy\s*\{[^}]*container-type:\s*inline-size/.test(css), ".hero-cop
   }
 }
 
+// Depth and craft. Moving between story parts covers one page with the next (a sheet that rises or
+// drops in the direction of travel) while the old page steps back; cards lean to a mouse; buttons
+// catch a glint; a list dims what the pointer is not on; the stage's two halves drift at their own
+// speeds; the header arrives piece by piece. All of it for people who allow motion.
+{
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2], index: m.index }));
+  const pick = (needle) => rules.filter((r) => r.sel.includes(needle));
+  const animNames = (rs) => rs.flatMap((r) => [...r.body.matchAll(/(?:^|[;\s])animation(?:-name)?\s*:\s*([^;]+)/g)].flatMap((m) => m[1].split(/,(?![^()]*\))/).map((p) => p.trim().split(/\s+/)[0])));
+  const kf = (name) => keyframes.find((k) => k.head === `@keyframes ${name}`)?.body ?? "";
+
+  // 1. The cover transition.
+  for (const [dir, sheet] of [["nav-forward", "cover-up"], ["nav-back", "cover-down"]]) {
+    check(animNames(pick(`::view-transition-new(.${dir})`)).includes(sheet), `page transition: the page arriving on .${dir} must run @keyframes ${sheet} (a sheet covering the old page)`);
+    check(animNames(pick(`::view-transition-old(.${dir})`)).includes("recede-away"), `page transition: the page leaving on .${dir} must run @keyframes recede-away (steps back under the sheet)`);
+    check(pick(`::view-transition-new(.${dir})`).some((r) => /background:\s*var\(--color-bg\)/.test(r.body)), `page transition: the page arriving on .${dir} needs an opaque background (--color-bg), or the old page shows through it`);
+    check(pick(`::view-transition-new(.${dir})`).some((r) => /mix-blend-mode:\s*normal/.test(r.body)) && pick(`::view-transition-old(.${dir})`).some((r) => /mix-blend-mode:\s*normal/.test(r.body)), `page transition: .${dir} snapshots must blend normally (the default plus-lighter would brighten the overlap)`);
+  }
+  check(/clip-path:\s*inset\(100(%|svh)[^)]*round/.test(kf("cover-up")) && /clip-path:\s*inset\(0[^)]*\)/.test(kf("cover-up")), "@keyframes cover-up must open a rounded sheet from the bottom (clip-path: inset(100% 0 0 0 round …) to inset(0))");
+  check(/clip-path:\s*inset\([^)]*100%[^)]*round/.test(kf("cover-down")), "@keyframes cover-down must open a rounded sheet from the top (clip-path: inset(0 0 100% 0 round …))");
+  check(/(scale|transform):[^;]*0?\.9\d?/.test(kf("recede-away")) && /filter:\s*brightness/.test(kf("recede-away")), "@keyframes recede-away must step the old page back and dim it (scale, filter: brightness)");
+  check(animNames(pick("::view-transition-new(.page-arrive)")).includes("fade"), "page transition: content that streams in without a direction still arrives by fading");
+
+  // 2. Cards lean to the pointer: only a mouse, only if motion is allowed, and the script agrees.
+  const tilts = pick("[data-tilt]");
+  check(tilts.length > 0, "globals.css: no [data-tilt] rule (cards that lean to the pointer)");
+  for (const r of tilts) {
+    check(inside(r.index, fine) && inside(r.index, calm), `[data-tilt] rule outside (hover: hover) and (pointer: fine) and prefers-reduced-motion: no-preference: ${r.sel}`);
+  }
+  check(tilts.some((r) => /rotateX\(/.test(r.body) && /rotateY\(/.test(r.body) && /perspective\(/.test(r.body)), "[data-tilt] must turn in perspective (rotateX, rotateY)");
+  const pl = readFileSync(join(root, "src/components/pointer-light.tsx"), "utf8");
+  check(/data-tilt/.test(pl) && /--tx/.test(pl) && /--ty/.test(pl), "pointer-light.tsx: must feed [data-tilt] surfaces the pointer's place (--tx, --ty)");
+  check(/still/.test(pl.slice(pl.indexOf("data-tilt") - 200, pl.indexOf("data-tilt") + 400)), "pointer-light.tsx: tilt must stay off for reduced motion");
+
+  // 3. Buttons catch a glint on hover.
+  check(pick(".btn::after").some((r) => inside(r.index, fine) && /content:/.test(r.body)), ".btn::after (the glint) must sit inside (hover: hover) and (pointer: fine)");
+  check(pick(".btn:hover::after").some((r) => /animation:\s*sheen\b/.test(r.body)), ".btn:hover::after must run @keyframes sheen");
+  check(/translate:/.test(kf("sheen")), "@keyframes sheen must sweep with translate");
+  check(pick(".btn").some((r) => /^\.btn$/.test(r.sel) && /overflow:\s*(clip|hidden)/.test(r.body)), ".btn must clip its glint (overflow: clip)");
+
+  // 4. A list dims what the pointer is not on.
+  check(pick(".panel:has(").some((r) => inside(r.index, fine) && /opacity:/.test(r.body)), "lists: .panel:has(… :hover) must dim the other rows (inside hover: hover and pointer: fine)");
+
+  // 5. The stage's copy and drawing drift at their own speeds as the page scrolls away.
+  for (const [hook, name] of [[".stage-copy", "drift-near"], [".stage-art", "drift-far"]]) {
+    const rs = pick(hook).filter((r) => /animation-timeline:\s*scroll\(root\)/.test(r.body));
+    check(rs.length > 0 && rs.every((r) => inside(r.index, calm)), `${hook}: needs a scroll(root) rule inside prefers-reduced-motion: no-preference`);
+    check(animNames(rs).includes(name) && kf(name).includes("translate"), `${hook}: must run @keyframes ${name} (translate)`);
+  }
+
+  // 6. The header arrives piece by piece on a first load.
+  const headerIn = pick(":root[data-intro] .site-header");
+  check(animNames(headerIn).includes("nav-drop") && /opacity/.test(kf("nav-drop")) && /translate/.test(kf("nav-drop")), "first load: header links must drop in (:root[data-intro] .site-header … nav-drop)");
+
+  // 7. The brief form assembles field by field as it is scrolled to (contact), and the 404 reveals its heading.
+  check(pick('[data-page="contact"] form').some((r) => /animation:\s*field-in/.test(r.body) && /animation-timeline:\s*view\(\)/.test(r.body) && inside(r.index, calm)), 'contact: the form\'s fields must rise in as they are scrolled to (field-in, view(), inside prefers-reduced-motion: no-preference)');
+  check(/@keyframes field-in/.test(css), "globals.css: @keyframes field-in is not defined");
+  check(/RevealWords/.test(readFileSync(join(root, "src/app/not-found.tsx"), "utf8")), "not-found.tsx: the heading must reveal word by word like every other title");
+
+  // 8. Reduced motion hides what only moves: the glint.
+  check(/\.btn::after[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: the button glint must be hidden");
+}
+
 // The footer's small touches answer a mouse or trackpad: icons lift, the back-to-top arrow rises.
 {
   const hover = blocks(css, /@media\s*\(hover:\s*hover\)\s*(?=\{)/g).map((b) => b.body).join("\n");
@@ -408,6 +471,9 @@ if (existsSync(built("index.html"))) {
   }
   check(/frame-move/.test(chapter), "system chapter: its screenshot has no moving frame");
   check((person.match(/class="ra-word"/g) ?? []).length >= 40, "person: the story is not set for read-along");
+  check(/data-tilt/.test(home), "home: no card leans to the pointer (data-tilt)");
+  check(/data-tilt/.test(person), "person: no card leans to the pointer (data-tilt)");
+  check(/class="[^"]*stage-copy/.test(eng) && /class="[^"]*stage-art/.test(eng), "engineer: the stage's copy and drawing carry no drift hooks");
 
   // A view timeline follows the nearest scroll container, and overflow: hidden makes one. A hook
   // under such an ancestor is tied to a box that never scrolls, so it sits frozen. Use overflow-clip.

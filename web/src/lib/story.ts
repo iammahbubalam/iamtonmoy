@@ -18,8 +18,13 @@ function place(href: string): number | null {
   return null;
 }
 
-/** The transition type for going from one page to another: forward, back, or none (same place or unknown). */
+/**
+ * The transition type for going from one page to another: forward, back, or none (same place or
+ * unknown). A link into the middle of a page (#section) has none either: the next page is covered
+ * from the top of the screen, and that link lands further down, so it arrives by a plain fade.
+ */
 export function travel(from: string, to: string): Direction[] {
+  if (to.includes("#")) return [];
   const a = place(from);
   const b = place(to);
   if (a === null || b === null || a === b) return [];

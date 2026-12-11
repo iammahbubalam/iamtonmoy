@@ -23,6 +23,7 @@ export function LiveShowcase() {
               target="_blank"
               rel="noopener"
               data-light
+              data-tilt
               className="live-card group block rounded-[24px] p-3 md:p-4"
             >
               <span className="live-frame zoom-frame frame-move block overflow-clip rounded-[14px]">

@@ -84,6 +84,7 @@ export default function ZendevzPage() {
               href={site.zendevz}
               target="_blank"
               rel="noopener"
+              data-tilt
               className="panel group block p-3 transition-colors hover:border-line-2 md:col-span-5"
             >
               <span className="zoom-frame frame-move block overflow-clip rounded-[8px]">

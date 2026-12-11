@@ -74,6 +74,7 @@ export function Hero() {
 
       <StoryLink
         href="/engineer/zendevz"
+        data-tilt
         className="hero-card intro-rise group relative z-20 mb-6 mt-2 lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:mb-10 lg:mt-0 lg:self-end"
         style={after(words, 220)}
       >

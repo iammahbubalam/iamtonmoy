@@ -24,7 +24,7 @@ export async function SystemDetail({ slug }: { slug: string }) {
         {s.shots && (
           <div className="wrap grid gap-4 pb-12 sm:grid-cols-2 md:pb-16">
             {s.shots.map((k) => (
-              <a key={k} href={`https://${k}.com`} target="_blank" rel="noopener" className="panel group block p-3">
+              <a key={k} href={`https://${k}.com`} target="_blank" rel="noopener" data-tilt className="panel group block p-3">
                 <span className="zoom-frame frame-move block overflow-clip rounded-[8px]">
                   <Image
                     src={shots[k]}

@@ -29,7 +29,7 @@ export default function PersonPage() {
 
         <Section id="story" title="The story">
           <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-            <div className="md:col-span-5 md:self-start md:sticky md:top-24">
+            <div data-tilt className="md:col-span-5 md:self-start md:sticky md:top-24">
               <div className="frame-move overflow-clip rounded-[18px] bg-portrait">
                 <Image
                   src={portrait}
@@ -118,7 +118,7 @@ export default function PersonPage() {
               <p className="font-semibold">{education.degree}</p>
               <p className="mt-1 text-ink-2">{education.school}</p>
               <address className="t-meta mt-1 not-italic">
-                {`${education.address.street}, ${education.address.city} ${education.address.postalCode}, ${education.address.country}`}
+                {`${education.address.street}, ${education.address.city}\u00a0${education.address.postalCode}, ${education.address.country}`}
               </address>
               <p className="t-meta t-num mt-1">Graduated {education.year}</p>
             </div>
