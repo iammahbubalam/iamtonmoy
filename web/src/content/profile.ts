@@ -16,7 +16,9 @@ export const site = {
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/iammahbubalam" },
     { label: "GitHub", href: "https://github.com/iammahbubalam" },
-    { label: "X", href: "https://x.com/iammahbubalam" },
+    { label: "Google Scholar", href: "https://scholar.google.com/citations?user=a30RowgAAAAJ" },
+    { label: "Facebook", href: "https://www.facebook.com/Iammahbubalam" },
+    { label: "Instagram", href: "https://www.instagram.com/iammahbubalam_/" },
   ],
 } as const;
 
@@ -49,9 +51,9 @@ export const parts: Part[] = [
     lead: "Three companies: a studio that builds systems for businesses, a decentralized cloud, and a fresh milk business.",
     items: ["Agnos Limited", "ZenDevz", "Goowali"],
     roles: [
-      { title: "Director", org: "Agnos Limited", when: "Present", current: true },
+      { title: "Director", org: "Agnos Limited", when: "2026 – present", current: true },
       { title: "Co-founder", org: "ZenDevz", when: "2025 – present", current: true },
-      { title: "Co-founder", org: "Goowali", when: "Present", current: true },
+      { title: "Co-founder", org: "Goowali", when: "2026 – present", current: true },
     ],
     proof: [
       { value: "3,500+", label: "people use ZenDevz today" },
@@ -83,7 +85,7 @@ export const parts: Part[] = [
     lead: "Where machine learning lets people down: unfair language models, unreliable answers, scarce medical data.",
     items: ["ACL 2026", "AIR 2026", "IJIS 2026", "EAAI 2026", "IEEE TBD 2026", "CAIS 2026"],
     roles: [
-      { title: "Research assistant", org: "Institute of Advanced Research, UIU", when: "2025 – 2026", ref: "iar" },
+      { title: "Research assistant", org: "Institute of Advanced Research, UIU", when: "2024 – 2025", ref: "iar" },
     ],
     proof: [
       { value: "ACL 2026", label: "co-first author, Findings of ACL" },
@@ -135,7 +137,7 @@ export const companies = [
     domain: "zendevz.com",
     href: site.zendevz,
     shot: "zendevz",
-    line: "A truly distributed cloud: decentralized, democratized and sovereign, made from computers that would otherwise sit idle. I designed and built the system. Live, and used by 3,500+ people.",
+    line: "A truly distributed cloud: decentralized, democratized and sovereign, made from computers that would otherwise sit idle. I designed and built the system, and it is live today.",
     points: [
       { title: "Contributors", text: "Lend a spare Linux or Mac machine. It becomes cloud capacity." },
       { title: "Customers", text: "Run virtual machines and Kubernetes from a web console." },
@@ -149,11 +151,11 @@ export const companies = [
     domain: "goowali.com",
     href: site.goowali,
     shot: "goowali",
-    line: "Fresh milk on its own supply chain, from the farm to the door. A sister concern of Agnos Limited.",
+    line: "Fresh milk on its own supply chain, ordered by subscription or in bulk. A sister concern of Agnos Limited.",
     points: [
-      { title: "Supply chain", text: "Its own, end to end: collection, testing and delivery." },
-      { title: "Fresh milk", text: "Pure cow's milk, collected at dawn, delivered the same morning." },
-      { title: "Agnos group", text: "Runs as a sister concern of Agnos Limited." },
+      { title: "Supply chain", text: "Its own, from source to customer." },
+      { title: "Subscriptions", text: "Recurring home delivery, ordered online." },
+      { title: "Bulk supply", text: "Larger orders, taken the same way." },
     ],
   },
 ] as const;
@@ -173,8 +175,6 @@ export type System = {
   name: string;
   kind: string;
   line: string;
-  /** The one figure shown at the end of its row. Only a proof he stands behind. */
-  figure?: string;
   /** Proof shown under the title: a value and what it counts. Often none. */
   metrics: { value: string; label: string }[];
   problem: string;
@@ -190,7 +190,6 @@ export const systems: System[] = [
     name: "ZenDevz Cloud",
     kind: "Decentralized, sovereign cloud",
     line: "Managed Kubernetes and virtual machines on contributed hardware.",
-    figure: "3,500+ users",
     metrics: [{ value: "3,500+", label: "people use it today" }],
     problem: "",
     built: [],
@@ -202,8 +201,7 @@ export const systems: System[] = [
     slug: "oakebase",
     name: "Oakebase",
     kind: "Multi-organization ERP",
-    line: "Purchasing, sales, inventory and double-entry accounting across organizations, guarded by 1,715 automated tests.",
-    figure: "1,715 tests",
+    line: "Purchasing, sales, inventory and double-entry accounting across organizations, built so the books balance under concurrency.",
     metrics: [{ value: "1,715", label: "automated tests, run on every commit" }],
     problem:
       "In an ERP, one race between a credit check, a stock reservation and a ledger entry becomes an unexplainable month-end gap.",
@@ -559,7 +557,7 @@ export const roles: Role[] = [
     part: "founder",
     org: "Agnos Limited",
     title: "Director",
-    when: "Present",
+    when: "Apr 2026 – present",
     current: true,
     summary: "Runs client delivery end to end: requirements with owners, architecture, build and operation.",
     highlights: [
@@ -586,17 +584,17 @@ export const roles: Role[] = [
     part: "founder",
     org: "Goowali",
     title: "Co-founder",
-    when: "Present",
+    when: "Apr 2026 – present",
     current: true,
     summary: "Co-founded a fresh milk business with its own supply chain, a sister concern of Agnos Limited.",
-    highlights: ["Fresh milk moved on Goowali's own supply chain, from the farm to the door."],
+    highlights: ["Fresh milk delivered on Goowali's own supply chain, by subscription or in bulk."],
   },
   {
     id: "metamorphosis",
     part: "engineer",
     org: "Metamorphosis",
     title: "Machine learning engineer",
-    when: "Sep 2025 – Mar 2026",
+    when: "Jul 2025 – Mar 2026",
     summary: "AI tooling and production infrastructure for a team that migrates Odoo systems.",
     highlights: [
       "Built the retrieval system behind Codex Intelligence, which gives coding agents grounded search across a whole Odoo estate.",
@@ -609,7 +607,7 @@ export const roles: Role[] = [
     part: "researcher",
     org: "Institute of Advanced Research, UIU",
     title: "Research assistant",
-    when: "May 2025 – Apr 2026",
+    when: "May 2024 – Apr 2025",
     summary: "Meta-learning for medical image segmentation, where labelled data is scarce.",
     highlights: [
       "Implemented meta-learning algorithms and benchmarked them against established baselines.",

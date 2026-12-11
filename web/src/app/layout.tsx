@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   description: `${intro} Director of Agnos Limited, co-founder of ZenDevz and Goowali, co-first author at ACL 2026.`,
   authors: [{ name: site.fullName, url: site.url }],
   openGraph: { type: "profile", siteName: site.name, locale: "en_US" },
-  twitter: { card: "summary_large_image", creator: "@iammahbubalam" },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
 

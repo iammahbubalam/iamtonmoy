@@ -227,6 +227,35 @@ for (const file of await walk(root)) {
   if (/font-mono/.test(text)) failures.push(`${name}: uses a monospace label`);
 }
 
+// Profiles: the ones he gave, in the footer. No X: no handle there is confirmed.
+{
+  const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+  for (const h of ["linkedin.com/in/iammahbubalam", "github.com/iammahbubalam", "scholar.google.com/citations?user=a30RowgAAAAJ", "facebook.com/Iammahbubalam", "instagram.com/iammahbubalam_"]) {
+    if (!footer.includes(h)) failures.push(`footer: missing the profile link ${h}`);
+  }
+  if (/href="https:\/\/(x|twitter)\.com/.test(home) || /name="twitter:creator"/.test(home)) failures.push("home: links an X account that is not confirmed");
+}
+
+// Dates follow the CV: research assistant May 2024 to Apr 2025, Metamorphosis Jul 2025 to Mar 2026.
+{
+  const flat = person.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  for (const d of ["May 2024 – Apr 2025", "Jul 2025 – Mar 2026"]) if (!flat.includes(d)) failures.push(`person: the record must read "${d}"`);
+  for (const d of ["Sep 2025", "May 2025 –"]) if (flat.includes(d)) failures.push(`person: "${d}" is not in the CV`);
+  // Agnos Limited and Goowali both started in April 2026; no role is left with a bare "Present".
+  const since = (flat.match(/Apr 2026 – present/g) ?? []).length;
+  if (since < 2 || since % 2) failures.push(`person: Agnos Limited and Goowali must both read "Apr 2026 – present", found ${since}`);
+  for (const route of ["/person", "/founder"]) if (/>Present</.test(await html(route))) failures.push(`${route}: a role is dated just "Present"`);
+  if (!/2026 – present/.test((await html("/founder")).replace(/<[^>]+>/g, " "))) failures.push("founder: the part header must show 2026 – present for Agnos Limited and Goowali");
+}
+
+// Goowali is told only with what the CV and he confirm: own supply chain, subscriptions, bulk supply.
+{
+  const flat = (await html("/founder")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const invented = flat.match(/collected at dawn|farm to the door|from the farm|pure cow|collection, testing|same morning/i);
+  if (invented) failures.push(`founder: Goowali claim not confirmed: "${invented[0]}"`);
+  if (!/subscription|recurring/i.test(flat) || !/bulk/i.test(flat)) failures.push("founder: Goowali must mention subscription delivery and bulk supply");
+}
+
 if (failures.length) {
   console.error(`FAIL (${failures.length})\n- ${failures.join("\n- ")}`);
   process.exit(1);

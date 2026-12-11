@@ -25,9 +25,8 @@ export function SystemList({ items }: { items: System[] }) {
               </span>
               <span className="t-meta block">{s.kind}</span>
             </span>
-            <span className="text-[0.9375rem] text-ink-2">{s.line}</span>
-            <span className="mt-2 flex items-center gap-4 md:mt-0 md:justify-end">
-              {s.figure && <span className="t-num text-sm font-medium">{s.figure}</span>}
+            <span className="text-pretty text-[0.9375rem] text-ink-2">{s.line}</span>
+            <span className="mt-2 flex md:mt-0 md:justify-end">
               <PassArrow className="ml-auto size-4 text-ink-3 group-hover:text-ink md:ml-0" />
             </span>
           </StoryLink>

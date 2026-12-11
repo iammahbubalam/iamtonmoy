@@ -31,7 +31,7 @@ export function SystemHead({ s }: { s: System }) {
             <div key={m.label}>
               <dt className="sr-only">{m.label}</dt>
               <dd className="t-num text-3xl font-semibold tracking-[-0.025em] md:text-4xl">
-                <Odometer value={m.value} now />
+                <Odometer value={m.value} />
               </dd>
               <dd className="t-meta mt-1">{m.label}</dd>
             </div>

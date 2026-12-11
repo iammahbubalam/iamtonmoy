@@ -117,7 +117,7 @@ check(tokenBlock?.body.includes("--ease-scrub:"), "globals.css: motion token --e
 const scrollRules = calm.flatMap((b) =>
   [...b.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /animation-timeline:/.test(body)).map(([, sel]) => sel.trim()),
 );
-const hooks = [".odo-col", ".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy"];
+const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy"];
 for (const h of hooks) {
   check(scrollRules.some((s) => s.includes(h)), `globals.css: no scroll-linked rule for ${h}`);
 }
@@ -208,9 +208,9 @@ check(/\.skill-major:has/.test(css) && [...css.matchAll(/\.skill-major:has/g)].e
 check(/\.odo-col::before\s*\{[^}]*content:\s*"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9"/.test(css), ".odo-col::before must stack the digits 0 to 9 in CSS content");
 check(/\.odo-col::before\s*\{[^}]*translate:\s*0 calc\(var\(--d\)\s*\*\s*-10%\)/.test(css), ".odo-col::before must rest on its digit: translate 0 calc(var(--d) * -10%)");
 check(/@keyframes odo-roll\s*\{\s*from\s*\{\s*translate:\s*0 0/.test(css), "@keyframes odo-roll must start at the digit 0");
-const odoScroll = calm.some((b) => /\.odo\s*\{[^}]*view-timeline:\s*--odo/.test(b.body) && /\.odo-col::before\s*\{[^}]*animation-timeline:\s*--odo/.test(b.body));
-check(odoScroll, "the odometer must roll on its own view timeline, inside the no-preference block");
-check(calm.some((b) => /:root\[data-intro\][^{]*\.odo-col::before/.test(b.body) && /\.odo-now\s+\.odo-col::before\s*\{[^}]*animation-timeline:\s*auto/.test(b.body)), "the odometer must roll on a clock for numbers already on screen (.odo-now), later on first load");
+check(calm.some((b) => /\.odo-col::before\s*\{[^}]*animation:\s*odo-roll[^;}]*backwards/.test(b.body) && /animation-delay:\s*calc\([^;}]*var\(--i/.test(b.body)), "the odometer must roll on a clock, digit by digit, inside the no-preference block");
+check(calm.some((b) => /:root\[data-intro\]\s+\.odo-col::before\s*\{[^}]*animation-delay/.test(b.body)), "the odometer must start later on first load, while the title is still arriving");
+check(!/odo-now|view-timeline:\s*--odo/.test(css), "the odometer rolls on a clock, not on a scroll timeline");
 const odo = readSrc("src/components/odometer.tsx");
 check(/role="img"/.test(odo) && /aria-label=\{value\}/.test(odo), "odometer.tsx: the number must be readable (role=img, aria-label)");
 

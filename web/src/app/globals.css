@@ -1214,16 +1214,6 @@ button:hover > .theme-icon {
       animation-range: cover 38% cover 42%;
     }
 
-    /* A number rolls as it comes up the screen, the digits one after another from the left. */
-    .odo {
-      view-timeline: --odo block;
-    }
-    .odo-col::before {
-      animation: odo-roll var(--ease-scrub) both;
-      animation-timeline: --odo;
-      animation-range: cover calc(var(--i, 0) * 2%) cover calc(16% + var(--i, 0) * 3%);
-    }
-
     /* The closing band opens out to full width; its signal lines draw in, then traffic runs.
        Ranges in `entry` so it completes on any screen height, even at the very end of a page. */
     .cta-band {
@@ -1284,17 +1274,14 @@ button:hover > .theme-icon {
   }
 
   /*
-   * A number at the top of a part or a chapter is already on screen, so there is no scroll to roll
-   * it. It rolls once on a clock, after the page has settled in, a little later on first load,
-   * while the title is still arriving.
+   * A number at the top of a part or a chapter: each digit rolls up from 0 to its own, left to
+   * right, once the page has settled in. A little later on first load, while the title arrives.
    */
-  .odo-now .odo-col::before {
+  .odo-col::before {
     animation: odo-roll calc(var(--dur-intro) * 1.4) var(--ease-arrive) backwards;
     animation-delay: calc(var(--dur-page) * 0.7 + var(--i, 0) * 110ms);
-    animation-timeline: auto;
-    animation-range: normal;
   }
-  :root[data-intro] .odo-now .odo-col::before {
+  :root[data-intro] .odo-col::before {
     animation-delay: calc(var(--dur-intro) * 0.9 + var(--i, 0) * 110ms);
   }
 }
