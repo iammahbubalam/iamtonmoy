@@ -9,7 +9,8 @@ const PULL = { x: 6, y: 4 };
 /**
  * Pointer answers for a mouse or trackpad (globals.css), from one passive listener for the whole
  * page and at most one style write per frame:
- * - a soft light, and a light on the edge, follow the pointer across any `[data-light]` surface;
+ * - a soft light, and a light on the edge, follow the pointer across any `[data-light]` surface,
+ *   which also gets the pointer's place across it (--nx, --ny) for layers that drift against it;
  * - a `[data-magnetic]` control leans a few pixels towards the pointer, and settles back when it
  *   leaves. Off for reduced motion.
  * Touch screens have no hover to answer, so nothing runs there.
@@ -21,10 +22,18 @@ export function PointerLight() {
     let frame = 0;
     let last: PointerEvent | null = null;
     let pulled: HTMLElement | null = null;
+    let leaning: HTMLElement | null = null;
 
     const release = () => {
       if (pulled) pulled.style.translate = "";
       pulled = null;
+      settle();
+    };
+    // A surface the pointer has left lets its drifting layers come back to rest.
+    const settle = () => {
+      leaning?.style.removeProperty("--nx");
+      leaning?.style.removeProperty("--ny");
+      leaning = null;
     };
 
     const paint = () => {
@@ -32,11 +41,16 @@ export function PointerLight() {
       if (!last) return;
       const target = last.target instanceof Element ? last.target : null;
 
-      const lit = target?.closest<HTMLElement>("[data-light]");
+      const lit = target?.closest<HTMLElement>("[data-light]") ?? null;
+      if (lit !== leaning) settle();
       if (lit) {
         const box = lit.getBoundingClientRect();
         lit.style.setProperty("--lx", `${last.clientX - box.left}px`);
         lit.style.setProperty("--ly", `${last.clientY - box.top}px`);
+        // Where the pointer is across the surface, -1 to 1, for layers that drift against it.
+        lit.style.setProperty("--nx", (((last.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+        lit.style.setProperty("--ny", (((last.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+        leaning = lit;
       }
 
       const magnet = still ? null : (target?.closest<HTMLElement>("[data-magnetic]") ?? null);

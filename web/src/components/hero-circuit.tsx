@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /*
  * The hero's circuit, on wide screens: signal lines come down the gap beside the portrait and plug
- * into its left edge, and leave its bottom edge to run out under the text. Routed from the real
+ * into its left edge, and, when the frame leaves room below it, leave its bottom edge to run out
+ * under the text. Routed from the real
  * layout, so the lines meet the frame and clear the text at any width, and re-routed on resize.
  *
  * Mounted inside .hero-side, so it moves with the portrait as the hero scrolls away. Measured with
@@ -64,8 +65,8 @@ function measure(side: HTMLElement): Circuit | null {
 
   const F = boxIn(frame, section);
   const C = boxIn(copy, section);
-  // The lead and the facts are the widest text, held to a measure; the column runs further.
-  const measured = [...copy.querySelectorAll<HTMLElement>(":scope > p, :scope > dl")].map((el) => boxIn(el, section));
+  // The name, the lead and the facts are the widest text (the name is as wide as its one line); the column runs further.
+  const measured = [...copy.querySelectorAll<HTMLElement>("h1, p, dl")].map((el) => boxIn(el, section));
   const textRight = Math.max(...measured.map((b) => b.x + b.w));
   const w = section.offsetWidth;
   const h = section.offsetHeight;
@@ -75,10 +76,12 @@ function measure(side: HTMLElement): Circuit | null {
 
   // Down the gap, into the frame's left edge. The lane nearest the frame turns in highest, so no
   // two lines cross, and every lane ends above the frame's bottom, clear of the lines below it.
+  // The frame is an arch: its edge is straight only below the curve, so pads sit down there.
   const gap = F.x - textRight;
   if (gap >= MIN_GUTTER) {
     const lane = (t: number) => textRight + gap * t;
-    const at = (t: number) => F.y + F.h * t;
+    const curve = Math.min(parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0, F.w / 2, F.h / 2);
+    const at = (t: number) => F.y + curve + (F.h - curve) * (0.04 + 0.6 * t);
     traces.push(route([[lane(0.8), 0], [lane(0.8), at(0.2)], [F.x, at(0.2)]]));
     traces.push(route([[lane(0.56), 0], [lane(0.56), at(0.44)], [F.x, at(0.44)]]));
     traces.push(route([[lane(0.24), 0], [lane(0.24), at(0.12)], [lane(0.36), at(0.12)], [lane(0.36), at(0.68)], [F.x, at(0.68)]]));

@@ -58,7 +58,7 @@ export function Cta({ title = "Have a system that has to work?" }: { title?: str
             Send a brief. I reply myself, with an honest read on scope and fit.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
+        <div className="actions md:col-span-5 md:justify-end">
           <StoryLink href="/contact" data-magnetic className="btn bg-white text-brand-deep hover:bg-white/90">
             <Roll>Start a project</Roll>
           </StoryLink>

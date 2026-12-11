@@ -90,12 +90,12 @@ export function SiteHeader() {
   return (
     <header className="site-header sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
       <div className="wrap flex h-16 items-center justify-between gap-6">
-        <StoryLink href="/" className="group flex items-center gap-2.5 text-[0.9375rem] font-semibold tracking-[-0.01em]">
+        <StoryLink href="/" className="hit group flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[0.9375rem] font-semibold tracking-[-0.01em]">
           <Mark active={current ?? "person"} />
           {site.name}
         </StoryLink>
 
-        <nav ref={bar} aria-label="Main" className="relative hidden md:block" onPointerLeave={leave}>
+        <nav ref={bar} aria-label="Main" className="relative hidden lg:block" onPointerLeave={leave}>
           <span
             ref={marker}
             aria-hidden="true"
@@ -129,7 +129,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-1.5 md:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
           <ThemeToggle className="text-ink-2 hover:text-ink" />
           <a href={site.cv} download className="btn h-9 px-3.5 text-ink-2 hover:text-ink">
             CV
@@ -145,10 +145,10 @@ export function SiteHeader() {
         </div>
 
         {/* Mobile: a native disclosure, so the menu works before any script loads. */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle className="btn-secondary" />
           <details key={pathname} className="menu group">
-            <summary className="btn btn-secondary h-9 gap-1.5 px-3.5 text-sm" aria-label="Open menu">
+            <summary className="btn btn-secondary h-10 gap-1.5 px-4 text-sm" aria-label="Open menu">
               Menu
               <Chevron className="size-3.5" />
             </summary>

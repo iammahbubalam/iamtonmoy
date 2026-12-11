@@ -73,11 +73,13 @@ export function ContactForm() {
             className={field}
           />
         </label>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2">
-          <button type="submit" className="btn btn-primary">
-            Write the email
-          </button>
-          <p className="t-meta">Opens your email app with this filled in.</p>
+        <div className="sm:col-span-2">
+          <div className="actions">
+            <button type="submit" className="btn btn-primary">
+              Write the email
+            </button>
+          </div>
+          <p className="t-meta mt-3">Opens your email app with this filled in.</p>
         </div>
       </form>
 
@@ -85,11 +87,11 @@ export function ContactForm() {
         <div role="status" className="rise-in mt-6 rounded-[10px] bg-brand-soft p-4 text-sm">
           <p className="font-medium text-accent">Your email is ready.</p>
           <p className="mt-1 text-ink-2">If no email app opened, copy it and send it to {site.email}.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={copy} className="btn btn-secondary h-9 px-3.5 text-sm">
+          <div className="actions mt-3">
+            <button type="button" onClick={copy} className="btn btn-secondary">
               {copied ? "Copied" : "Copy the email"}
             </button>
-            <a href={draft.href} className="btn btn-secondary h-9 px-3.5 text-sm">
+            <a href={draft.href} className="btn btn-secondary">
               Open it again
             </a>
           </div>

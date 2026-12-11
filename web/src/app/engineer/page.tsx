@@ -11,7 +11,7 @@ const part = partOf("engineer");
 
 export const metadata: Metadata = {
   title: part.nav,
-  description: `${part.lead} Four systems, from a decentralized cloud to a multi-organization ERP.`,
+  description: `${part.lead} Four systems, from a sovereign cloud platform to a multi-organization ERP.`,
   alternates: { canonical: part.href },
 };
 

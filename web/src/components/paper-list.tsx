@@ -6,8 +6,11 @@ function Authors({ p }: { p: Paper }) {
     <p className="text-[0.9375rem] leading-relaxed text-ink-2">
       {p.authors.map((name, i) => (
         <span key={name}>
-          {name === site.fullName ? <strong className="font-semibold text-ink">{name}</strong> : name}
-          {p.coFirst !== undefined && i < p.coFirst ? "*" : ""}
+          {/* A name stays on one line; the list wraps between names. */}
+          <span className="whitespace-nowrap">
+            {name === site.fullName ? <strong className="font-semibold text-ink">{name}</strong> : name}
+            {p.coFirst !== undefined && i < p.coFirst ? "*" : ""}
+          </span>
           {i < p.authors.length - 1 ? ", " : ""}
         </span>
       ))}
@@ -41,21 +44,21 @@ export function PaperList({ items }: { items: Paper[] }) {
                 {p.role}. {p.where}.
               </p>
               <p className="mt-3 text-[0.9375rem] text-ink-2">{p.note}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
                 {p.links?.map((l) => (
                   <a
                     key={l.href}
                     href={l.href}
                     target="_blank"
                     rel="noopener"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover"
+                    className="hit inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover"
                   >
                     {l.label}
                     <PassArrow to="up-right" className="size-3.5" />
                   </a>
                 ))}
                 <details className="group w-full">
-                  <summary className="inline-flex items-center gap-1 text-sm text-ink-3 hover:text-ink">
+                  <summary className="hit inline-flex items-center gap-1 text-sm text-ink-3 hover:text-ink">
                     Authors
                     <Chevron className="size-3.5" />
                   </summary>

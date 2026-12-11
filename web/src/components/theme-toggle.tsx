@@ -20,7 +20,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       }}
       aria-label={label}
       title={label}
-      className={`btn size-9 flex-none px-0 ${className}`}
+      className={`btn size-10 flex-none px-0 lg:size-9 ${className}`}
     >
       <Moon className="theme-icon size-[1.05rem] dark:hidden" />
       <Sun className="theme-icon hidden size-[1.1rem] dark:block" />

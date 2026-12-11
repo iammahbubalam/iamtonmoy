@@ -117,7 +117,7 @@ check(tokenBlock?.body.includes("--ease-scrub:"), "globals.css: motion token --e
 const scrollRules = calm.flatMap((b) =>
   [...b.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /animation-timeline:/.test(body)).map(([, sel]) => sel.trim()),
 );
-const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy"];
+const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy", ".chapter-art"];
 for (const h of hooks) {
   check(scrollRules.some((s) => s.includes(h)), `globals.css: no scroll-linked rule for ${h}`);
 }
@@ -165,11 +165,11 @@ check(/<PointerLight\s*\/>/.test(layout), "layout.tsx: <PointerLight /> is not m
 const pointer = readFileSync(join(root, "src/components/pointer-light.tsx"), "utf8");
 check(/data-magnetic/.test(pointer) && /prefersReducedMotion\(\)/.test(pointer), "pointer-light.tsx: magnetic buttons missing, or not off for reduced motion");
 
-// Signal traces: the hero circuit, the phone wire, the packet on section rules, the next-part lines.
+// Signal traces: the hero circuit, the packet on section rules, the next-part lines.
 const readSrc = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
 check(/--color-trace:\s*light-dark\(/.test(css), "globals.css: --color-trace token missing (traces on the page)");
 check(/\.circuit-trace\s*\{[^}]*stroke-dasharray:\s*1/.test(css), ".circuit-trace must draw in by dash (stroke-dasharray: 1)");
-for (const p of [".circuit-packet", ".wire::after", ".next-packet"]) {
+for (const p of [".circuit-packet", ".next-packet"]) {
   check(new RegExp(`${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^{]*\\{[^}]*display:\\s*none`).test(reducedBody), `reduced motion: ${p} must be hidden`);
 }
 const circuit = readSrc("src/components/hero-circuit.tsx");
@@ -180,7 +180,6 @@ const circuitCode = circuit.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
 check(/offsetLeft/.test(circuitCode) && !/getBoundingClientRect/.test(circuitCode), "hero-circuit.tsx: measure layout boxes (offset*), not transformed rects; the hero moves on scroll");
 const heroSrc = readSrc("src/components/hero.tsx");
 check(/<HeroCircuit\s*\/>/.test(heroSrc), "hero.tsx: <HeroCircuit /> is not mounted");
-check(/className="wire\b/.test(heroSrc), "hero.tsx: no wire beside the phone avatar");
 check(/class(Name)?="rule-packet"/.test(readSrc("src/components/section.tsx")), "section.tsx: the rule has no packet");
 check(/@keyframes rule-packet\s*\{[^@]*translate:\s*-100%/.test(css), "@keyframes rule-packet must carry the packet along the rule (translate from -100%)");
 check(/\.rule-packet::after\s*\{[^}]*animation:\s*rule-packet/.test(css), ".rule-packet::after must run rule-packet on the rule's timeline");
@@ -213,6 +212,87 @@ check(calm.some((b) => /:root\[data-intro\]\s+\.odo-col::before\s*\{[^}]*animati
 check(!/odo-now|view-timeline:\s*--odo/.test(css), "the odometer rolls on a clock, not on a scroll timeline");
 const odo = readSrc("src/components/odometer.tsx");
 check(/role="img"/.test(odo) && /aria-label=\{value\}/.test(odo), "odometer.tsx: the number must be readable (role=img, aria-label)");
+
+// The home stage: his three roles turn in one line on a clock (translate only, one word at a time),
+// the four chapters stack as they arrive where the screen is tall enough to hold them, and their
+// drawings run traffic that stops for reduced motion.
+check(tokenBlock?.body.includes("--dur-cycle:"), "globals.css: motion token --dur-cycle missing (one full turn of the roles line)");
+check(/@keyframes role-cycle\s*\{[^@]*translate:\s*0 -25%[^@]*translate:\s*0 -50%[^@]*translate:\s*0 -75%/.test(css), "@keyframes role-cycle must step the track through four lines (0, -25%, -50%, -75%)");
+check(calm.some((b) => /\.hero-roles-track\s*\{[^}]*animation:\s*role-cycle var\(--dur-cycle\)[^;}]*infinite/.test(b.body)), "the roles line must turn on a clock inside the no-preference block (animation: role-cycle var(--dur-cycle) … infinite)");
+check(/\.hero-roles-window\s*\{[^}]*display:\s*none/.test(reducedBody) && /\.hero-roles-static\s*\{[^}]*(position:\s*static|clip:\s*auto|width:\s*auto)/.test(reducedBody), "reduced motion: the roles line stops turning and states all three roles at once");
+const tall = blocks(css, /@media\s*\(min-height:\s*[\d.]+(?:rem|px)\)\s*(?=\{)/g);
+check(tall.some((b) => /\.chapter\s*\{[^}]*position:\s*sticky/.test(b.body)), "chapters stack (position: sticky) only where the screen is tall enough: inside an (min-height: …) block");
+const outsideTall = tall.reduce((acc, b) => acc.replace(b.body, ""), css);
+check(!/\.chapter\s*\{[^}]*position:\s*sticky/.test(outsideTall), "chapters must not stick on short screens: a stuck card taller than the screen hides its end");
+check(/\.chap-packet[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: the chapter drawings' packets must be hidden");
+check(/\.chapter-art[^{]*\{[^}]*animation:\s*draw/.test(css), "chapter drawings must draw in (animation: draw) as they arrive");
+
+
+// One-line name: the hero's name never wraps, and its size follows its column (container query units).
+check(/\.hero-name\s*\{[^}]*white-space:\s*nowrap/.test(css), ".hero-name must not wrap (white-space: nowrap): the name is one line everywhere");
+check(/\.hero-name\s*\{[^}]*font-size:[^;}]*cqi/.test(css) || /\.hero-name\s*\{[^}]*font-size:\s*var\(--name-size/.test(css), ".hero-name: its size must follow the column's width (cqi), so one line always fits");
+check(/\.hero-copy\s*\{[^}]*container-type:\s*inline-size/.test(css), ".hero-copy must be the size container the name is fitted to (container-type: inline-size)");
+
+// Button groups on a phone: an .actions group is a single column of full-width buttons, a .chips
+// group an even two-column grid; both are components (never beating a utility on the same element).
+{
+  const layer = blocks(css, /@layer\s+components\s*(?=\{)/g).map((b) => b.body).join("\n");
+  check(/\.actions\s*\{[^}]*display:\s*grid/.test(layer), ".actions must be a grid on a phone, inside @layer components");
+  check(/\.actions\s*>\s*\.btn\s*\{[^}]*width:\s*100%/.test(layer), ".actions > .btn must fill its column on a phone");
+  check(/\.chips\s*\{[^}]*grid-template-columns:\s*repeat\(2/.test(layer), ".chips must be two even columns on a phone");
+  check(/@media\s*\(min-width:\s*40rem\)\s*\{\s*\.actions\s*\{[^}]*display:\s*flex/.test(layer), ".actions must become a row from 40rem up");
+}
+
+// The hero's words lift away on scroll only where the stage is wide; on a phone the buttons stay put.
+{
+  const m = [...css.matchAll(/\.hero-copy\s*\{[^}]*animation:\s*hero-leave/g)];
+  const wide = blocks(css, /@media\s*\(min-width:\s*1024px\)\s*(?=\{)/g);
+  check(m.length > 0 && m.every((x) => wide.some((b) => x.index > b.start && x.index < b.end)), ".hero-copy: hero-leave only inside @media (min-width: 1024px); on a phone the buttons must not fade away");
+}
+
+// Each page moves in its own way. A stage names its scene (data-scene); every scene has rules of its
+// own, and each leans on at least one keyframe no other scene uses.
+{
+  const scenes = ["home", "founder", "engineer", "researcher", "person", "system", "contact"];
+  const named = {};
+  const words = new Set(["linear", "infinite", "both", "backwards", "forwards", "alternate", "alternate-reverse", "normal", "none", "ease", "reverse", "running", "paused"]);
+  for (const scene of scenes) {
+    const names = new Set();
+    for (const m of css.matchAll(new RegExp(`([^{}]*\\[data-scene="${scene}"\\][^{}]*)\\{([^{}]*)\\}`, "g"))) {
+      for (const [, v] of m[2].matchAll(/(?:^|[;\s])animation(?:-name)?\s*:\s*([^;]+)/g)) {
+        for (const part of v.split(/,(?![^()]*\))/)) {
+          const tok = part.trim().split(/\s+(?![^()]*\))/).find((t) => /^[a-z][\w-]*$/.test(t) && !words.has(t));
+          if (tok) names.add(tok);
+        }
+      }
+    }
+    named[scene] = names;
+    check(names.size > 0, `globals.css: the "${scene}" scene has no animation of its own ([data-scene="${scene}"] …)`);
+  }
+  for (const scene of scenes) {
+    const others = new Set(scenes.filter((s) => s !== scene).flatMap((s) => [...named[s]]));
+    check([...named[scene]].some((n) => !others.has(n)), `globals.css: the "${scene}" scene reuses only keyframes other scenes use; each page needs one of its own`);
+    for (const n of named[scene]) check(keyframes.some((k) => k.head === `@keyframes ${n}`), `globals.css: the "${scene}" scene runs @keyframes ${n}, which is not defined`);
+  }
+  // Scene loops run only for people who allow motion.
+  for (const m of css.matchAll(/([^{}]*\[data-scene="[^"]*"\][^{}]*)\{([^{}]*animation[^{}]*)\}/g)) {
+    check(inside(m.index, calm) || /\[data-intro\]/.test(m[1]), `scene animation outside prefers-reduced-motion: no-preference: ${m[1].trim()}`);
+  }
+  check(/\.chap-mail[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: the contact drawing's traffic (.chap-mail) must be hidden");
+}
+
+// The chapters recede: as the next card slides over a stuck one, the stuck one steps back (scale and
+// dim), driven by the next card's view timeline. Only where cards stick, only for those who allow motion.
+{
+  check(/@keyframes recede\s*\{[^@]*scale:\s*0\.9\d?[^@]*filter:\s*brightness/.test(css), "@keyframes recede must scale a stuck card down and dim it (scale, filter: brightness)");
+  const rec = calm.flatMap((b) => blocks(b.body, /@supports[^{]*(?=\{)/g)).flatMap((b) => blocks(b.body, /@media\s*\(min-height:[^)]*\)\s*(?=\{)/g));
+  const body = rec.map((b) => b.body).join("\n");
+  check(/\.chapters\s*\{[^}]*timeline-scope:\s*--ch1,\s*--ch2,\s*--ch3/.test(body), ".chapters must scope the chapters' view timelines (timeline-scope: --ch1, --ch2, --ch3)");
+  for (const k of [1, 2, 3]) {
+    check(new RegExp(`\\.chapter:nth-child\\(${k + 1}\\)\\s*\\{[^}]*view-timeline:\\s*--ch${k}\\s+block`).test(body), `chapter ${k + 1} must define view-timeline --ch${k}`);
+    check(new RegExp(`\\.chapter:nth-child\\(${k}\\)\\s+\\.chapter-card\\s*\\{[^}]*animation-timeline:\\s*--ch${k}`).test(body), `chapter ${k} must recede on the next card's timeline --ch${k}`);
+  }
+}
 
 // Small typographic and native-UI details.
 check(/h1,\s*h2,\s*h3\s*,?[^{]*\{[^}]*text-wrap:\s*balance/.test(css) || /\.t-lead[^{]*\{[^}]*text-wrap:\s*balance/.test(css), "typography: headings and leads must balance their lines (text-wrap: balance)");

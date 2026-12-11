@@ -148,7 +148,8 @@ for (const route of ["/", "/founder", "/engineer", "/researcher", "/person", "/c
 // Numbers: the only proof figures are the two he stands behind, ZenDevz's 3,500+ current users and
 // Oakebase's test count. Every other statistic stays out. Dates, GPA and step markers are not proof.
 {
-  const strip = (h) => visible(h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ""));
+  // Tags become spaces, so numbers in neighbouring elements (a tag, a drawing's year) are not read as one.
+  const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
   const allowed = new Set(["3,500+", "1,715", "539", "1,176", "3.62", "4.00"]);
   const pages = ["/", "/founder", "/engineer", "/engineer/zendevz", "/engineer/oakebase", "/engineer/preepify", "/engineer/rokomferi", "/person"];
   for (const route of pages) {
@@ -174,19 +175,52 @@ for (const route of ["/", "/founder", "/engineer", "/researcher", "/person", "/c
   const home3 = await html("/");
   const hero = home3.match(/<section[^>]*class="wrap relative grid[\s\S]*?<\/section>/)?.[0] ?? "";
   if (!/ZenDevz/.test(hero)) failures.push("home hero: must name ZenDevz");
-  if (!/decentralized, distributed, democratized and sovereign/.test(visible(hero))) failures.push("home hero: must say decentralized, distributed, democratized and sovereign");
+  const said = visible(hero).replace(/\s+/g, " ");
+  for (const w of ["sovereign cloud platform", "distributed", "decentralized", "democratized"]) if (!said.includes(w)) failures.push(`home hero: ZenDevz must read as a sovereign cloud platform; missing "${w}"`);
+  if (!/co-founder and system designer/i.test(said)) failures.push("home hero: he is the co-founder and system designer of ZenDevz");
+  if (/Co-founded the company and designed its cloud/.test(said)) failures.push("home hero: ZenDevz is the platform itself, not a company that has one");
   if (/>Now<|Based in|Goowali|Agnos/.test(hero)) failures.push("home hero: one company, no status or city block");
 }
 
+// The home page is staged: a dark stage hero with the portrait in an arch and his three roles
+// turning in one line, live products first as real screens, then the four parts as chapters that
+// stack, then the cloud map and the closing band.
+{
+  const h = await html("/");
+  const hero = h.match(/<section[^>]*class="wrap relative grid[\s\S]*?<\/section>/)?.[0] ?? "";
+  if (!/class="wrap relative grid[^"]*\bhero-stage\b/.test(hero)) failures.push("home hero: the hero is a stage panel (class hero-stage)");
+  if (!/class="[^"]*\bhero-arch\b/.test(hero)) failures.push("home hero: the portrait stands in an arch (class hero-arch)");
+  const roles = hero.match(/<span class="hero-roles[\s\S]*?<\/span><\/span><\/span>/)?.[0] ?? "";
+  for (const r of ["Founder", "Engineer", "Researcher"]) if (!roles.includes(`>${r}<`)) failures.push(`home hero: the roles line must turn through ${r}`);
+  if (!/aria-hidden="true"/.test(roles)) failures.push("home hero: the turning words are hidden from readers (aria-hidden); the role is stated once, still");
+  if (!/Founder, engineer and researcher/.test(visible(hero))) failures.push("home hero: the three roles must be stated in one sentence for readers");
+  if (!/class="[^"]*\bhero-card\b/.test(hero) || !/href="\/engineer\/zendevz"/.test(hero)) failures.push("home hero: the ZenDevz card (hero-card) must link to /engineer/zendevz");
+
+  const chapters = [...h.matchAll(/<li class="chapter\b[^"]*"/g)];
+  if (chapters.length !== 4) failures.push(`home: four chapters, one per part; found ${chapters.length}`);
+  const cards = h.split(/<li class="chapter\b/).slice(1);
+  for (const [i, href] of ["/founder", "/engineer", "/researcher", "/person"].entries()) {
+    const card = cards[i] ?? "";
+    if (!card.includes(`href="${href}"`)) failures.push(`home: chapter ${i + 1} must link to ${href}`);
+    if (!/class="chapter-art\b/.test(card)) failures.push(`home: the ${href} chapter must carry its own drawing (chapter-art)`);
+  }
+
+  const frames = [...h.matchAll(/class="live-frame\b/g)].length;
+  if (frames !== 2) failures.push(`home: the live products show as two browser frames; found ${frames}`);
+  for (const d of ["zendevz", "rokomferi"]) if (!new RegExp(`class="live-frame[\\s\\S]*?alt="[^"]*${d}`, "i").test(h)) failures.push(`home: the ${d} frame must show its screen`);
+  const at = (needle) => h.indexOf(needle);
+  if (!(at('id="live-title"') > 0 && at('id="live-title"') < at('id="parts-title"') && at('id="parts-title"') < at('id="inside-title"'))) failures.push("home: order is hero, live products, the four parts, the cloud map");
+}
+
 // Roles as he holds them: director of Agnos Limited, a Bangladeshi limited company; co-founder and
-// cloud infrastructure engineer of ZenDevz; co-founder of Goowali, a sister concern of Agnos.
+// system designer of ZenDevz (its core platform engineer); co-founder of Goowali, a sister concern of Agnos.
 {
   const read = (p) => readFile(join(root, p), "utf8");
   const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "");
   const [home, founder, person] = (await Promise.all(["index.html", "founder.html", "person.html"].map(read))).map(visible);
   const card = (role, name) => new RegExp(`>${role}</p><h3[^>]*>${name}<`).test(founder);
   if (!card("Director", "Agnos Limited")) failures.push("founder: Agnos Limited must say Director");
-  if (!card("Co-founder and cloud infrastructure engineer", "ZenDevz")) failures.push("founder: ZenDevz must say Co-founder and cloud infrastructure engineer");
+  if (!card("Co-founder and system designer", "ZenDevz")) failures.push("founder: ZenDevz must say Co-founder and system designer");
   if (!card("Co-founder", "Goowali")) failures.push("founder: no Goowali card with Co-founder");
   if (!/sister concern of Agnos Limited/.test(founder)) failures.push("founder: Goowali must read as a sister concern of Agnos Limited");
   // Goowali is a fresh-milk business with its own supply chain; its website is not the story.
@@ -254,6 +288,69 @@ for (const file of await walk(root)) {
   const invented = flat.match(/collected at dawn|farm to the door|from the farm|pure cow|collection, testing|same morning/i);
   if (invented) failures.push(`founder: Goowali claim not confirmed: "${invented[0]}"`);
   if (!/subscription|recurring/i.test(flat) || !/bulk/i.test(flat)) failures.push("founder: Goowali must mention subscription delivery and bulk supply");
+}
+
+
+// ZenDevz is itself a sovereign cloud platform: distributed, decentralized, democratized. He
+// co-founded it and designed the system, so his role there is system designer and core platform engineer.
+{
+  for (const route of ["/", "/founder", "/engineer", "/person", "/engineer/zendevz"]) {
+    const t = visible(await html(route)).replace(/\s+/g, " ");
+    if (/cloud infrastructure engineer/i.test(t)) failures.push(`${route}: the ZenDevz role is system designer and core platform engineer, not "cloud infrastructure engineer"`);
+  }
+  const eng = visible(await html("/engineer")).replace(/\s+/g, " ");
+  if (!/Core platform engineer/.test(eng)) failures.push("engineer: the ZenDevz role must read Core platform engineer");
+  const founder = visible(await html("/founder")).replace(/\s+/g, " ");
+  if (!/sovereign cloud platform/i.test(founder)) failures.push("founder: ZenDevz must read as a sovereign cloud platform");
+  for (const w of ["distributed", "decentralized", "democratized"]) if (!founder.includes(w)) failures.push(`founder: ZenDevz must be ${w}`);
+  const zen = visible(await html("/engineer/zendevz")).replace(/\s+/g, " ");
+  if (!/Sovereign cloud platform/.test(zen)) failures.push("engineer/zendevz: the kind line must read Sovereign cloud platform");
+}
+
+// Every page opens on a stage of its own, and each stage names its scene, so each page moves in its
+// own way (the scenes' rules live in globals.css and are checked in check-motion).
+{
+  const scenes = {
+    "/": "home", "/founder": "founder", "/engineer": "engineer", "/researcher": "researcher", "/person": "person", "/contact": "contact",
+    "/engineer/zendevz": "system", "/engineer/oakebase": "system", "/engineer/preepify": "system", "/engineer/rokomferi": "system",
+  };
+  for (const [route, scene] of Object.entries(scenes)) {
+    const tag = (await html(route)).match(/<[a-z]+\b[^>]*\bclass="[^"]*\bstage\b[^"]*"[^>]*>/)?.[0] ?? "";
+    if (!tag) failures.push(`${route}: no stage panel at the top`);
+    else if (!tag.includes(`data-scene="${scene}"`)) failures.push(`${route}: its stage must carry data-scene="${scene}"`);
+  }
+}
+
+// Buttons sit on one system on a phone: a group of actions is one column of equal, full-width
+// buttons (.actions), and small pill links (profiles) are an even two-column grid (.chips).
+{
+  const count = (h, re) => (h.match(re) ?? []).length;
+  const want = { "/": [2, 0], "/founder": [3, 0], "/person": [2, 1], "/contact": [1, 1] };
+  for (const [route, [actions, chips]] of Object.entries(want)) {
+    const h = await html(route);
+    if (count(h, /class="actions\b/g) < actions) failures.push(`${route}: ${actions} button group(s) must use .actions; found ${count(h, /class="actions\b/g)}`);
+    if (count(h, /class="chips\b/g) < chips) failures.push(`${route}: the profile links must use .chips`);
+  }
+  // No button sits loose with a hand-rolled row: every .btn row is an .actions or lives in a flex column.
+  const hero = (await html("/")).match(/<section[^>]*class="wrap relative grid[\s\S]*?<\/section>/)?.[0] ?? "";
+  if (/class="intro-rise mt-7 flex/.test(hero)) failures.push("home hero: the buttons are a hand-rolled row; use .actions");
+}
+
+// The name is one line wherever it is set: the hero scales to fit its column and never wraps.
+{
+  const hero = (await html("/")).match(/<section[^>]*class="wrap relative grid[\s\S]*?<\/section>/)?.[0] ?? "";
+  const name = hero.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+  if (visible(name).replace(/\s+/g, " ").trim() !== "Mahbub Alam") failures.push("home hero: the h1 is the name, Mahbub Alam");
+  const header = (await html("/")).match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+  const logo = header.match(/<a[^>]*href="\/"[^>]*>/)?.[0] ?? "";
+  if (!/whitespace-nowrap/.test(logo)) failures.push("header: the name beside the mark must not wrap (whitespace-nowrap)");
+  const footer = (await html("/")).match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+  const papers = ((await html("/researcher")).match(/<main[\s\S]*<\/main>/)?.[0] ?? "").replace(/<script[\s\S]*?<\/script>/g, "");
+  const whole = (papers.match(/whitespace-nowrap"><strong[^>]*>Md\. Mahbub Alam/g) ?? []).length;
+  const all = (papers.match(/Md\. Mahbub Alam/g) ?? []).length;
+  if (all === 0 || whole !== all) failures.push(`researcher: his name in an author list must not wrap (whitespace-nowrap); ${all - whole} of ${all} do not`);
+  const foot = footer.match(/<p class="([^"]*)"/)?.[1] ?? "";
+  if (!/whitespace-nowrap/.test(foot)) failures.push("footer: the name must not wrap (whitespace-nowrap)");
 }
 
 if (failures.length) {

@@ -43,7 +43,7 @@ export default function FounderPage() {
                     ))}
                   </dl>
 
-                  <div className="mt-6 flex flex-wrap gap-2.5 md:mt-auto md:pt-8">
+                  <div className="actions mt-6 md:mt-auto md:pt-8">
                     {c.id === "agnos" && (
                       <StoryLink href="/contact" data-magnetic className="btn btn-primary">
                         <Roll>Start a project</Roll>

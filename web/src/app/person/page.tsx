@@ -5,6 +5,7 @@ import { PageTransition } from "@/components/page-transition";
 import { StoryLink } from "@/components/story-link";
 import portrait from "@/assets/mahbub.png";
 import { PartHeader } from "@/components/part-header";
+import { ProfileChips } from "@/components/profile-chips";
 import { Section } from "@/components/section";
 import { NextPart } from "@/components/next-part";
 import { Download, PassArrow } from "@/components/icons";
@@ -45,7 +46,7 @@ export default function PersonPage() {
                   </p>
                 ))}
               </div>
-              <div className="mt-8 flex flex-wrap gap-2.5">
+              <div className="actions mt-8">
                 <a href={site.cv} download data-magnetic className="btn btn-primary">
                   <Download />
                   <Roll>Download CV</Roll>
@@ -123,21 +124,7 @@ export default function PersonPage() {
         </Section>
 
         <Section id="elsewhere" title="Elsewhere">
-          <ul className="flex flex-wrap gap-2.5">
-            <li>
-              <a href={`mailto:${site.email}`} className="btn btn-secondary">
-                {site.email}
-              </a>
-            </li>
-            {site.socials.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noopener me" className="btn btn-secondary">
-                  {s.label}
-                  <PassArrow to="up-right" className="size-3.5" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <ProfileChips email />
         </Section>
 
         <NextPart after="person" />

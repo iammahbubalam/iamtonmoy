@@ -48,11 +48,11 @@ export const parts: Part[] = [
     title: "The founder",
     nav: "Founder",
     href: "/founder",
-    lead: "Three companies: a studio that builds systems for businesses, a decentralized cloud, and a fresh milk business.",
+    lead: "Three companies: a studio that builds systems for businesses, a sovereign cloud platform, and a fresh milk business.",
     items: ["Agnos Limited", "ZenDevz", "Goowali"],
     roles: [
       { title: "Director", org: "Agnos Limited", when: "2026 – present", current: true },
-      { title: "Co-founder", org: "ZenDevz", when: "2025 – present", current: true },
+      { title: "Co-founder and system designer", org: "ZenDevz", when: "2025 – present", current: true },
       { title: "Co-founder", org: "Goowali", when: "2026 – present", current: true },
     ],
     proof: [
@@ -68,7 +68,7 @@ export const parts: Part[] = [
     lead: "Backends that hold up under load, money and failure, and the infrastructure underneath them.",
     items: ["ZenDevz Cloud", "Oakebase", "Preepify", "Rokomferi"],
     roles: [
-      { title: "Cloud infrastructure engineer", org: "ZenDevz", when: "2025 – present", current: true, ref: "zendevz" },
+      { title: "Core platform engineer", org: "ZenDevz", when: "2025 – present", current: true, ref: "zendevz" },
       { title: "Machine learning engineer", org: "Metamorphosis", when: "2025 – 2026", ref: "metamorphosis" },
     ],
     proof: [
@@ -133,11 +133,11 @@ export const companies = [
   {
     id: "zendevz",
     name: "ZenDevz",
-    role: "Co-founder and cloud infrastructure engineer",
+    role: "Co-founder and system designer",
     domain: "zendevz.com",
     href: site.zendevz,
     shot: "zendevz",
-    line: "A truly distributed cloud: decentralized, democratized and sovereign, made from computers that would otherwise sit idle. I designed and built the system, and it is live today.",
+    line: "A sovereign cloud platform: distributed, decentralized and democratized, made from computers that would otherwise sit idle. I co-founded it and designed the system as its core platform engineer, and it is live today.",
     points: [
       { title: "Contributors", text: "Lend a spare Linux or Mac machine. It becomes cloud capacity." },
       { title: "Customers", text: "Run virtual machines and Kubernetes from a web console." },
@@ -188,7 +188,7 @@ export const systems: System[] = [
   {
     slug: "zendevz",
     name: "ZenDevz Cloud",
-    kind: "Decentralized, sovereign cloud",
+    kind: "Sovereign cloud platform",
     line: "Managed Kubernetes and virtual machines on contributed hardware.",
     metrics: [{ value: "3,500+", label: "people use it today" }],
     problem: "",
@@ -252,7 +252,7 @@ export const systemBySlug = (slug: string) => systems.find((s) => s.slug === slu
 
 /* What he built and runs: the home page's live list. */
 export const liveSites = [
-  { domain: "zendevz.com", shot: "zendevz", what: "Decentralized cloud" },
+  { domain: "zendevz.com", shot: "zendevz", what: "Sovereign cloud platform" },
   { domain: "rokomferi.com", shot: "rokomferi", what: "E-commerce, from scratch" },
 ] as const;
 
@@ -569,10 +569,10 @@ export const roles: Role[] = [
     id: "zendevz",
     part: "founder",
     org: "ZenDevz",
-    title: "Co-founder and cloud infrastructure engineer",
+    title: "Co-founder and system designer",
     when: "Aug 2025 – present",
     current: true,
-    summary: "Co-founded the company, then designed and built its cloud: distributed, decentralized and sovereign, from host agent to network.",
+    summary: "Co-founded the platform and designed its system as core platform engineer: a sovereign cloud, distributed, decentralized and democratized, from host agent to network.",
     highlights: [
       "Wrote zctl, the Go agent that runs VMs on contributed hardware.",
       "Designed the zero-trust network: WireGuard, Headscale, an edge proxy and K3s.",

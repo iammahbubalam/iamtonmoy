@@ -1,6 +1,7 @@
 import { Chevron } from "@/components/icons";
 import { Morph } from "@/components/page-transition";
 import { Odometer } from "@/components/odometer";
+import { ChapterArt } from "@/components/chapter-art";
 import { RevealWords, after } from "@/components/reveal-words";
 import { partOf, roles, type Part, type PartId } from "@/content/profile";
 
@@ -32,21 +33,28 @@ export function PartHeader({ id }: { id: PartId }) {
   const p = partOf(id);
   const words = p.title.split(" ").length;
   return (
-    <header className="wrap pb-12 pt-10 md:pb-16 md:pt-16">
-      <p className="intro-rise t-meta t-num">Part {p.n} of IV</p>
-      <h1 className="t-h1 mt-3">
-        <Morph name={`part-${id}`}>
-          <span className="inline-block">
-            <RevealWords text={p.title} />
-          </span>
-        </Morph>
-      </h1>
-      <p className="intro-rise t-lead mt-4 max-w-[38rem]" style={after(words)}>
-        {p.lead}
-      </p>
+    <header className="wrap pb-12 pt-3 md:pb-16">
+      <div data-scene={id} className="stage page-stage grid items-center gap-8 px-6 py-8 md:gap-10 md:px-10 md:py-12 lg:grid-cols-12 lg:gap-x-12 lg:px-14 lg:py-14">
+        <div className="lg:col-span-6">
+          <p className="intro-rise t-meta t-num">Part {p.n} of IV</p>
+          <h1 className="t-h1 mt-3 md:mt-4">
+            <Morph name={`part-${id}`}>
+              <span className="inline-block">
+                <RevealWords text={p.title} />
+              </span>
+            </Morph>
+          </h1>
+          <p className="intro-rise t-lead mt-4 max-w-[34rem]" style={after(words)}>
+            {p.lead}
+          </p>
+        </div>
+        <div className="intro-rise lg:col-span-6" style={after(words, 60)}>
+          <ChapterArt id={id} />
+        </div>
+      </div>
 
       <div
-        className="intro-rise mt-10 grid gap-8 border-t border-line pt-6 md:mt-12 md:grid-cols-12 md:gap-10"
+        className="intro-rise mt-8 grid gap-8 md:mt-10 md:grid-cols-12 md:gap-10"
         style={after(words, 90)}
       >
         <div className="md:col-span-6">
