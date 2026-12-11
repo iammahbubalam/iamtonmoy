@@ -2,7 +2,7 @@ import Image from "next/image";
 import { StoryLink } from "@/components/story-link";
 import { RevealWords, after } from "@/components/reveal-words";
 import portrait from "@/assets/mahbub.png";
-import { Download } from "@/components/icons";
+import { Download, PassArrow } from "@/components/icons";
 import { Roll } from "@/components/roll";
 import { HeroCircuit } from "@/components/hero-circuit";
 import { intro, site } from "@/content/profile";
@@ -45,22 +45,20 @@ export function Hero() {
           </a>
         </div>
 
-        <dl
-          className="intro-rise mt-10 grid max-w-[34rem] grid-cols-2 gap-x-6 border-t border-line pt-5 md:mt-14"
+        <StoryLink
+          href="/engineer/zendevz"
+          className="intro-rise group mt-10 block max-w-[34rem] border-t border-line pt-5 md:mt-14"
           style={after(words, 180)}
         >
-          <div>
-            <dt className="t-meta">Now</dt>
-            <dd className="mt-1 flex items-start gap-2 text-[0.9375rem] font-medium">
-              <span className="live live-pulse mt-[0.5rem]" aria-hidden="true" />
-              Agnos Limited, ZenDevz
-            </dd>
-          </div>
-          <div>
-            <dt className="t-meta">Based in</dt>
-            <dd className="mt-1 text-[0.9375rem] font-medium">{site.location}</dd>
-          </div>
-        </dl>
+          <span className="flex items-center gap-2.5 font-medium">
+            <span className="live live-pulse" aria-hidden="true" />
+            <span className="nudge">ZenDevz</span>
+            <PassArrow className="size-4 text-ink-3 group-hover:text-ink" />
+          </span>
+          <span className="mt-2 block text-[1.0625rem] leading-snug text-ink-2">
+            Co-founded the company and designed its cloud: decentralized, distributed, democratized and sovereign.
+          </span>
+        </StoryLink>
       </div>
     </section>
   );

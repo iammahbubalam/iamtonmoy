@@ -14,7 +14,7 @@ const s = systemBySlug("zendevz")!;
 export const metadata: Metadata = {
   title: s.name,
   description:
-    "How ZenDevz Cloud works: seven services that turn contributed Linux and Mac machines into a cloud for 3,000+ users.",
+    "How ZenDevz Cloud works: seven services that turn contributed Linux and Mac machines into a cloud used by 3,500+ people.",
   alternates: { canonical: "/engineer/zendevz" },
 };
 

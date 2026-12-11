@@ -78,6 +78,22 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* The small native parts follow the palette: scrollbar, checked controls, the text caret. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+  accent-color: var(--color-brand);
+  caret-color: var(--color-accent);
+}
+
+/* Lines break where they read best: titles even out, paragraphs never end on a lone word. */
+h1,
+h2,
+h3,
+.t-lead {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 
 body {
@@ -243,6 +259,10 @@ body {
     font-size: 0.8125rem;
     color: var(--color-ink-2);
     white-space: nowrap;
+    transition:
+      background-color var(--dur-hover) var(--ease-arrive),
+      box-shadow var(--dur-hover) var(--ease-arrive),
+      color var(--dur-hover) var(--ease-arrive);
   }
 
   .panel {
@@ -671,6 +691,71 @@ button:hover > .theme-icon {
 }
 .sw-word {
   display: inline-block;
+}
+
+/*
+ * Technical skills (components/skills.tsx). The large names are what he builds with most. Hovering
+ * one lights it and draws a line under it; its neighbours step back so the eye lands on one.
+ */
+.skill {
+  transition:
+    color var(--dur-hover) var(--ease-arrive),
+    opacity var(--dur-open) var(--ease-arrive);
+}
+.skill .sw-word {
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 0 2px no-repeat;
+  transition: background-size var(--dur-open) var(--ease-arrive);
+}
+.skill-also {
+  color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .skill-major:has(.skill:hover) .skill:not(:hover) {
+    opacity: 0.4;
+  }
+  .skill:hover {
+    color: var(--color-accent);
+  }
+  .skill:hover .sw-word {
+    background-size: 100% 2px;
+  }
+  /* A card's tags light one after another, left to right, as the pointer reaches the card. */
+  .group:hover .tag {
+    background: var(--color-wash);
+    box-shadow: inset 0 0 0 1px var(--color-trace);
+    color: var(--color-ink);
+    transition-delay: calc(var(--i, 0) * 40ms);
+  }
+}
+
+/*
+ * A number that rolls like an odometer (components/odometer.tsx). Every digit is a column that
+ * shows one line of a 0 to 9 stack kept in CSS content, so no digit sits in the markup (the
+ * number is read from the aria-label). Each column rests on its own digit.
+ */
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.odo-col {
+  display: inline-block;
+  position: relative;
+  width: 1ch;
+  height: 1.15em;
+  overflow: clip;
+  line-height: 1.15;
+  text-align: center;
+}
+.odo-col::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  display: block;
+  white-space: pre;
+  translate: 0 calc(var(--d) * -10%);
+}
+.odo-sym {
+  line-height: 1.15;
 }
 
 /* Signal lines on the closing band (components/cta.tsx). */
@@ -1129,6 +1214,16 @@ button:hover > .theme-icon {
       animation-range: cover 38% cover 42%;
     }
 
+    /* A number rolls as it comes up the screen, the digits one after another from the left. */
+    .odo {
+      view-timeline: --odo block;
+    }
+    .odo-col::before {
+      animation: odo-roll var(--ease-scrub) both;
+      animation-timeline: --odo;
+      animation-range: cover calc(var(--i, 0) * 2%) cover calc(16% + var(--i, 0) * 3%);
+    }
+
     /* The closing band opens out to full width; its signal lines draw in, then traffic runs.
        Ranges in `entry` so it completes on any screen height, even at the very end of a page. */
     .cta-band {
@@ -1187,6 +1282,21 @@ button:hover > .theme-icon {
       }
     }
   }
+
+  /*
+   * A number at the top of a part or a chapter is already on screen, so there is no scroll to roll
+   * it. It rolls once on a clock, after the page has settled in, a little later on first load,
+   * while the title is still arriving.
+   */
+  .odo-now .odo-col::before {
+    animation: odo-roll calc(var(--dur-intro) * 1.4) var(--ease-arrive) backwards;
+    animation-delay: calc(var(--dur-page) * 0.7 + var(--i, 0) * 110ms);
+    animation-timeline: auto;
+    animation-range: normal;
+  }
+  :root[data-intro] .odo-now .odo-col::before {
+    animation-delay: calc(var(--dur-intro) * 0.9 + var(--i, 0) * 110ms);
+  }
 }
 
 /* Photographs and screenshots are lit for white pages; on the dark page they are eased down a little. */
@@ -1215,6 +1325,11 @@ button:hover > .theme-icon {
 @keyframes word-rise {
   from {
     translate: 0 105%;
+  }
+}
+@keyframes odo-roll {
+  from {
+    translate: 0 0;
   }
 }
 @keyframes aperture {

@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
               Founder, engineer and researcher.
             </div>
             <div style={{ fontSize: 28, marginTop: 24, color: "#424945" }}>
-              Agnos Limited. ZenDevz. ACL 2026.
+              Agnos Limited. ZenDevz. Goowali. ACL 2026.
             </div>
           </div>
           <div style={{ fontSize: 22, color: "#006a4e" }}>iammahbubalam.me</div>

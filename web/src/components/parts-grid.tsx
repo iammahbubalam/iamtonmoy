@@ -37,10 +37,9 @@ export function PartsGrid() {
               </h3>
               <p className="mt-2 max-w-[28rem] text-ink-2">{p.lead}</p>
               <span className="mt-6 block md:mt-auto md:pt-8">
-                <span className="t-num block text-sm font-semibold">{p.figure}</span>
-                <span className="mt-2.5 flex flex-wrap gap-1.5">
-                  {p.items.map((item) => (
-                    <span key={item} className="tag">
+                <span className="flex flex-wrap gap-1.5">
+                  {p.items.map((item, k) => (
+                    <span key={item} className="tag" style={{ "--i": k } as CSSProperties}>
                       {item}
                     </span>
                   ))}

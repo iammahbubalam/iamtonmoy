@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { StoryLink } from "@/components/story-link";
 import { Mark } from "@/components/mark";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Chevron, Download } from "@/components/icons";
+import { Chevron, Download, PassArrow } from "@/components/icons";
 import { Roll } from "@/components/roll";
 import { parts, site } from "@/content/profile";
 import { dur, ease, prefersReducedMotion } from "@/lib/motion";
@@ -166,7 +166,7 @@ export function SiteHeader() {
                           <span className="t-meta w-6">{p.n}</span>
                           <span className="text-lg font-medium">{p.nav}</span>
                         </span>
-                        <span className="t-meta">{p.figure}</span>
+                        <PassArrow className="size-4 text-ink-3" />
                       </StoryLink>
                     </li>
                   ))}

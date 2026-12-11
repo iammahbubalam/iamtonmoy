@@ -33,21 +33,13 @@ function h1(text) {
   return visible(all[0][1]).replace(/\s+/g, " ").trim();
 }
 
-const systems = [
-  "ZenDevz Cloud",
-  "Kommerz",
-  "Vocalis",
-  "Preepify",
-  "Oakebase",
-  "Codex Intelligence",
-  "Sprinklare",
-  "Amardera",
-];
+// The engineer part keeps four systems: the ones that are complex and his own.
+const systems = ["ZenDevz Cloud", "Oakebase", "Preepify", "Rokomferi"];
 const venues = ["ACL 2026", "AIR 2026", "IJIS 2026", "EAAI 2026", "IEEE TBD 2026", "CAIS 2026"];
 const orgs = ["Agnos Limited", "ZenDevz", "Metamorphosis", "Institute of Advanced Research"];
 const venuesShort = ["ACL", "AIR", "IJIS", "EAAI", "IEEE TBD", "CAIS"];
 const parts = ["The founder", "The engineer", "The researcher", "The person"];
-const slugs = ["kommerz", "vocalis", "preepify", "oakebase", "codex-intelligence", "sprinklare", "amardera"];
+const slugs = ["oakebase", "preepify", "rokomferi"];
 
 // Home: every part, every system, every paper, every role org, both actions.
 const home = await html("/");
@@ -61,7 +53,7 @@ expectAll("/person", await html("/person"), ["The person", ...orgs, "United Inte
 expectAll("/contact", await html("/contact"), ["Start a project"]);
 
 // Each page reads as one heading, whole words with single spaces, after the reveal split.
-const headings = { "/founder": "The founder", "/engineer": "The engineer", "/researcher": "The researcher", "/person": "The person", "/contact": "Start a project", "/engineer/kommerz": "Kommerz", "/engineer/codex-intelligence": "Codex Intelligence", "/engineer/zendevz": "ZenDevz Cloud" };
+const headings = { "/founder": "The founder", "/engineer": "The engineer", "/researcher": "The researcher", "/person": "The person", "/contact": "Start a project", "/engineer/rokomferi": "Rokomferi", "/engineer/oakebase": "Oakebase", "/engineer/preepify": "Preepify", "/engineer/zendevz": "ZenDevz Cloud" };
 for (const [route, want] of Object.entries(headings)) {
   const got = h1(await html(route));
   if (got !== want) failures.push(`${route}: h1 reads "${got}", want "${want}"`);
@@ -118,6 +110,97 @@ for (const route of ["/", "/founder", "/engineer", "/researcher", "/person", "/c
   }
 }
 
+// The engineer part: four systems and skills where the major technologies are the large type.
+// No web design list, no screenshot tiles, no company sites.
+{
+  const eng = await html("/engineer");
+  const home2 = await html("/");
+  const links = new Set([...eng.matchAll(/href="\/engineer\/([a-z-]+)"/g)].map((m) => m[1]));
+  const want = ["zendevz", "oakebase", "preepify", "rokomferi"];
+  if (links.size !== want.length || want.some((w) => !links.has(w))) failures.push(`/engineer: systems must be exactly ${want.join(", ")}; found ${[...links].join(", ")}`);
+  if (!/Multi-organization ERP/.test(eng)) failures.push('/engineer: Oakebase must read as a "Multi-organization ERP"');
+  for (const id of ["live", "web"]) if (new RegExp(`<section[^>]*id="${id}"`).test(eng)) failures.push(`/engineer: no "${id}" section; company sites are not listed here`);
+  if (/deltaflowlab|vectordynamic|valancis|Web design/i.test(eng)) failures.push("/engineer: company sites and a web design list do not belong here");
+
+  const skills = eng.match(/<section id="skills"[\s\S]*?<\/section>/)?.[0] ?? "";
+  if (!skills) failures.push("/engineer: no Technical skills section");
+  const rows = [...skills.matchAll(/<div class="skill-row[^"]*"[\s\S]*?<\/ul>\s*(?:<p class="skill-also[^"]*">([^<]*)<\/p>)?/g)];
+  if (rows.length < 8) failures.push(`/engineer: skills need at least 8 areas, found ${rows.length}`);
+  const major = (skills.match(/class="skill"/g) ?? []).length;
+  const also = rows.reduce((n, r) => n + (r[1] ? r[1].split(",").length : 0), 0);
+  if (major > 40) failures.push(`/engineer: ${major} major technologies is a flood; keep it to 40 or fewer`);
+  if (major + also > 90) failures.push(`/engineer: ${major + also} technologies is a flood; keep it to 90 or fewer`);
+  for (const [i, r] of rows.entries()) {
+    const n = (r[0].match(/class="skill"/g) ?? []).length;
+    if (n < 1 || n > 5) failures.push(`/engineer: skills area ${i + 1} marks ${n} major technologies; mark 1 to 5`);
+  }
+  if (/class="tag/.test(skills)) failures.push("/engineer: skills are set in type, not in tags");
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const t of ["Go", "Java", "Python", "TypeScript", "Spring Boot", "gRPC", "PostgreSQL", "Redis", "Kubernetes", "AWS", "Terraform", "Docker", "WireGuard", "GitHub Actions", "Prometheus", "PyTorch", "Next.js", "React"]) {
+    if (!new RegExp(`class="skill"[^>]*>(?:<span[^>]*>){2}${esc(t)}<`).test(skills)) failures.push(`/engineer: ${t} must be a major technology`);
+  }
+
+  // Company sites are not products: the home page lists only what he built and runs.
+  if (/deltaflowlab|vectordynamic|valancis/i.test(home2)) failures.push("/: company sites are not listed");
+  for (const d of ["zendevz.com", "rokomferi.com"]) if (!home2.includes(`https://${d}`)) failures.push(`/: the live list must carry ${d}`);
+}
+
+// Numbers: the only proof figures are the two he stands behind, ZenDevz's 3,500+ current users and
+// Oakebase's test count. Every other statistic stays out. Dates, GPA and step markers are not proof.
+{
+  const strip = (h) => visible(h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ""));
+  const allowed = new Set(["3,500+", "1,715", "539", "1,176", "3.62", "4.00"]);
+  const pages = ["/", "/founder", "/engineer", "/engineer/zendevz", "/engineer/oakebase", "/engineer/preepify", "/engineer/rokomferi", "/person"];
+  for (const route of pages) {
+    const page = await html(route);
+    // The odometer reads its value from aria-label, so look at both.
+    const text = strip(page) + " " + [...page.matchAll(/aria-label="(\d[^"]*)"/g)].map((m) => m[1]).join(" ");
+    const stray = new Set();
+    for (const [t] of text.matchAll(/\d[\d,.]*\+?/g)) {
+      const bare = t.replace(/[.,]$/, "");
+      if (/^(19|20)\d\d$/.test(bare) || allowed.has(bare) || /^\d$/.test(bare)) continue;
+      stray.add(bare);
+    }
+    if (stray.size) failures.push(`${route}: statistics that are not his two proofs: ${[...stray].join(", ")}`);
+    const counted = text.match(/\b\d\s+(companies|company|systems|papers|roles|products|subsystems|services)\b/i);
+    if (counted) failures.push(`${route}: a count as a statistic: "${counted[0]}"`);
+  }
+  const proofs = [["/founder", "3,500+"], ["/engineer", "3,500+"], ["/engineer", "1,715"], ["/engineer/zendevz", "3,500+"], ["/engineer/oakebase", "1,715"]];
+  for (const [route, v] of proofs) if (!(await html(route)).includes(`aria-label="${v}"`)) failures.push(`${route}: the proof ${v} is missing`);
+}
+
+// The hero names one company and what he did there; it does not list a status or a city.
+{
+  const home3 = await html("/");
+  const hero = home3.match(/<section[^>]*class="wrap relative grid[\s\S]*?<\/section>/)?.[0] ?? "";
+  if (!/ZenDevz/.test(hero)) failures.push("home hero: must name ZenDevz");
+  if (!/decentralized, distributed, democratized and sovereign/.test(visible(hero))) failures.push("home hero: must say decentralized, distributed, democratized and sovereign");
+  if (/>Now<|Based in|Goowali|Agnos/.test(hero)) failures.push("home hero: one company, no status or city block");
+}
+
+// Roles as he holds them: director of Agnos Limited, a Bangladeshi limited company; co-founder and
+// cloud infrastructure engineer of ZenDevz; co-founder of Goowali, a sister concern of Agnos.
+{
+  const read = (p) => readFile(join(root, p), "utf8");
+  const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "");
+  const [home, founder, person] = (await Promise.all(["index.html", "founder.html", "person.html"].map(read))).map(visible);
+  const card = (role, name) => new RegExp(`>${role}</p><h3[^>]*>${name}<`).test(founder);
+  if (!card("Director", "Agnos Limited")) failures.push("founder: Agnos Limited must say Director");
+  if (!card("Co-founder and cloud infrastructure engineer", "ZenDevz")) failures.push("founder: ZenDevz must say Co-founder and cloud infrastructure engineer");
+  if (!card("Co-founder", "Goowali")) failures.push("founder: no Goowali card with Co-founder");
+  if (!/sister concern of Agnos Limited/.test(founder)) failures.push("founder: Goowali must read as a sister concern of Agnos Limited");
+  // Goowali is a fresh-milk business with its own supply chain; its website is not the story.
+  if (!/fresh milk[^<]*own supply chain|own supply chain[^<]*fresh milk/i.test(founder)) failures.push("founder: Goowali must read as fresh milk with its own supply chain");
+  if (/Built goowali\.com/i.test(person + founder)) failures.push("person/founder: Goowali is the business, not its website");
+  if (!/Goowali/.test(person) || !/Director/.test(person)) failures.push("person: the record must carry Goowali and the Agnos directorship");
+  if (/Founder of Agnos|companies of my own/i.test(home + founder + person)) failures.push('home/founder/person: Agnos is a directorship, not "founder of" or "of my own"');
+  if (!/<meta name="description" content="[^"]*Director of Agnos Limited/.test(home)) failures.push("home: meta description must say Director of Agnos Limited");
+  const record = person.match(/<ol class="record[\s\S]*?<\/ol>/)?.[0] ?? "";
+  const onRecord = (record.match(/rec-dot/g) ?? []).length;
+  // The count itself is not printed anywhere (only the two proofs carry numbers); the record just has to be there.
+  if (onRecord < 4) failures.push(`person: the record lists ${onRecord} roles; it should carry the Director, Co-founder and Engineer roles`);
+}
+
 // Banned copy and typographic tells, across every prerendered page.
 async function walk(dir) {
   const out = [];
@@ -135,6 +218,9 @@ for (const file of await walk(root)) {
   // No sign-off slogans ("Made in Dhaka", "Built with love", "Crafted in ...").
   const slogan = text.match(/\b(made|built|crafted|designed|handmade)\s+(in|with)\s+(love|care|dhaka|bangladesh)\b/i);
   if (slogan) failures.push(`${name}: sign-off slogan "${slogan[0]}"`);
+  // Projects dropped from the engineer part stay gone: no names, no routes.
+  const dropped = text.match(/\b(Vocalis|Kommerz|Sprinklare|Amardera)\b/) ?? text.match(/href="\/engineer\/(vocalis|kommerz|codex-intelligence|sprinklare|amardera)"/);
+  if (dropped) failures.push(`${name}: mentions a dropped project: ${dropped[0]}`);
   // The footer signs off with name and role only; where he is lives in the hero and the bio.
   if (/Dhaka|Bangladesh/.test(text.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "")) failures.push(`${name}: footer mentions the location`);
   if (/uppercase/.test(text)) failures.push(`${name}: uses an all-caps label`);

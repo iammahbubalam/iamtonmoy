@@ -1,5 +1,6 @@
 import { Chevron } from "@/components/icons";
 import { Morph } from "@/components/page-transition";
+import { Odometer } from "@/components/odometer";
 import { RevealWords, after } from "@/components/reveal-words";
 import { partOf, roles, type Part, type PartId } from "@/content/profile";
 
@@ -88,7 +89,7 @@ export function PartHeader({ id }: { id: PartId }) {
             {p.proof.map((x) => (
               <div key={x.label}>
                 <dt className="sr-only">{x.label}</dt>
-                <dd className="t-num text-2xl font-semibold tracking-[-0.02em]">{x.value}</dd>
+                <dd className="t-num text-2xl font-semibold tracking-[-0.02em]">{/^\d/.test(x.value) ? <Odometer value={x.value} now /> : x.value}</dd>
                 <dd className="t-meta mt-0.5">{x.label}</dd>
               </div>
             ))}

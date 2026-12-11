@@ -15,7 +15,7 @@ const part = partOf("founder");
 
 export const metadata: Metadata = {
   title: part.nav,
-  description: `${part.lead} Agnos Limited and ZenDevz.`,
+  description: `${part.lead} Agnos Limited, ZenDevz and Goowali.`,
   alternates: { canonical: part.href },
 };
 
@@ -44,11 +44,12 @@ export default function FounderPage() {
                   </dl>
 
                   <div className="mt-6 flex flex-wrap gap-2.5 md:mt-auto md:pt-8">
-                    {c.id === "agnos" ? (
+                    {c.id === "agnos" && (
                       <StoryLink href="/contact" data-magnetic className="btn btn-primary">
                         <Roll>Start a project</Roll>
                       </StoryLink>
-                    ) : (
+                    )}
+                    {c.id === "zendevz" && (
                       <StoryLink href="/engineer/zendevz" data-magnetic className="btn btn-primary">
                         <Roll>How it works</Roll>
                       </StoryLink>

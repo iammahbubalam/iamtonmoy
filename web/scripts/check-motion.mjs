@@ -15,8 +15,8 @@ const check = (ok, msg) => ok || fail.push(msg);
 const cases = [
   ["/", "/engineer", ["nav-forward"]],
   ["/researcher", "/founder", ["nav-back"]],
-  ["/engineer", "/engineer/kommerz", ["nav-forward"]],
-  ["/engineer/kommerz", "/engineer#systems", ["nav-back"]],
+  ["/engineer", "/engineer/rokomferi", ["nav-forward"]],
+  ["/engineer/rokomferi", "/engineer#systems", ["nav-back"]],
   ["/person", "/contact", ["nav-forward"]],
   ["/contact", "/", ["nav-back"]],
   ["/founder/", "/engineer?x=1", ["nav-forward"]],
@@ -117,7 +117,7 @@ check(tokenBlock?.body.includes("--ease-scrub:"), "globals.css: motion token --e
 const scrollRules = calm.flatMap((b) =>
   [...b.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /animation-timeline:/.test(body)).map(([, sel]) => sel.trim()),
 );
-const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy"];
+const hooks = [".odo-col", ".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy"];
 for (const h of hooks) {
   check(scrollRules.some((s) => s.includes(h)), `globals.css: no scroll-linked rule for ${h}`);
 }
@@ -200,6 +200,27 @@ check(/:root\[data-intro\] \.site-header \.mark-tile\s*\{[^}]*animation/.test(cs
 check(/\.mark-ping[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: the mark's landing ping must be hidden");
 check(!/mark-hop/.test(css), "globals.css: the old mark-hop is replaced by the tour");
 
+// Skills and numbers: names rise as their row is reached, hovering one dims the others; a proof
+// number rolls like an odometer (digits stacked in CSS, none in the DOM), settled on arrival.
+check(/className="skill-row /.test(readSrc("src/components/skills.tsx")) && /<Skills\s*\/>/.test(readSrc("src/app/engineer/page.tsx")), "engineer: skills rows missing");
+check(/\.skill-major:has\(\.skill:hover\)\s+\.skill:not\(:hover\)/.test(css), "skills: hovering a technology must dim the others in its row");
+check(/\.skill-major:has/.test(css) && [...css.matchAll(/\.skill-major:has/g)].every((m) => inside(m.index, fine) || /@media\s*\(hover:\s*hover\)/.test(css.slice(Math.max(0, m.index - 400), m.index))), "skills: the hover dimming belongs to hover-capable devices");
+check(/\.odo-col::before\s*\{[^}]*content:\s*"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9"/.test(css), ".odo-col::before must stack the digits 0 to 9 in CSS content");
+check(/\.odo-col::before\s*\{[^}]*translate:\s*0 calc\(var\(--d\)\s*\*\s*-10%\)/.test(css), ".odo-col::before must rest on its digit: translate 0 calc(var(--d) * -10%)");
+check(/@keyframes odo-roll\s*\{\s*from\s*\{\s*translate:\s*0 0/.test(css), "@keyframes odo-roll must start at the digit 0");
+const odoScroll = calm.some((b) => /\.odo\s*\{[^}]*view-timeline:\s*--odo/.test(b.body) && /\.odo-col::before\s*\{[^}]*animation-timeline:\s*--odo/.test(b.body));
+check(odoScroll, "the odometer must roll on its own view timeline, inside the no-preference block");
+check(calm.some((b) => /:root\[data-intro\][^{]*\.odo-col::before/.test(b.body) && /\.odo-now\s+\.odo-col::before\s*\{[^}]*animation-timeline:\s*auto/.test(b.body)), "the odometer must roll on a clock for numbers already on screen (.odo-now), later on first load");
+const odo = readSrc("src/components/odometer.tsx");
+check(/role="img"/.test(odo) && /aria-label=\{value\}/.test(odo), "odometer.tsx: the number must be readable (role=img, aria-label)");
+
+// Small typographic and native-UI details.
+check(/h1,\s*h2,\s*h3\s*,?[^{]*\{[^}]*text-wrap:\s*balance/.test(css) || /\.t-lead[^{]*\{[^}]*text-wrap:\s*balance/.test(css), "typography: headings and leads must balance their lines (text-wrap: balance)");
+check(/\bp\b[^{]*\{[^}]*text-wrap:\s*pretty/.test(css), "typography: paragraphs must avoid one-word last lines (text-wrap: pretty)");
+check(/scrollbar-color:/.test(css) && /scrollbar-width:\s*thin/.test(css), "the page scrollbar must follow the theme (scrollbar-color, scrollbar-width: thin)");
+check(/accent-color:\s*var\(--color-brand\)/.test(css) && /caret-color:\s*var\(--color-accent\)/.test(css), "form controls and the text caret must take the brand green (accent-color, caret-color)");
+check(/\.group:hover \.tag\s*\{[^}]*transition-delay:\s*calc\(var\(--i/.test(css), "cards: their tags must light in a cascade on hover");
+
 // Smooth scrolling (Lenis): wheel and trackpad only, off for reduced motion, native anchors and touch.
 check(deps.includes("lenis"), "package.json: lenis is not a dependency");
 const smoothPath = join(root, "src/components/smooth-scroll.tsx");
@@ -227,7 +248,7 @@ if (existsSync(built("index.html"))) {
   check(/class="mark-dot/.test(home) && (home.match(/class="mark-tile/g) ?? []).length >= 4, "home: the mark has no moving green square over its four tiles");
   const person = readFileSync(built("person.html"), "utf8");
   check(/class="record /.test(person) && (person.match(/rec-dot/g) ?? []).length >= 4, "person: the record has no timeline rail and dots");
-  const chapter = readFileSync(built("engineer/kommerz.html"), "utf8");
+  const chapter = readFileSync(built("engineer/rokomferi.html"), "utf8");
   check(/read-progress/.test(chapter), "system chapter: no reading progress line");
   check(/hero-portrait/.test(home), "home: portrait has no scroll depth hook");
   // Scroll: titles rise word by word, blocks cascade in, the diagram assembles, the CTA opens with traces.
@@ -247,10 +268,10 @@ if (existsSync(built("index.html"))) {
     ["section rule", /class="rule /],
     ["scroll words", /class="sw-word"/],
     ["reveals", /data-reveal/],
-    ["moving frames", /frame-move/],
   ]) {
     check(re.test(eng), `engineer: no ${hook}`);
   }
+  check(/frame-move/.test(chapter), "system chapter: its screenshot has no moving frame");
   check((person.match(/class="ra-word"/g) ?? []).length >= 40, "person: the story is not set for read-along");
 
   // A view timeline follows the nearest scroll container, and overflow: hidden makes one. A hook
@@ -288,7 +309,7 @@ if (existsSync(built("index.html"))) {
   );
   const displayUtil = /^(?:[\w-]+:)*(hidden|block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents)$/;
 
-  for (const page of ["index", "founder", "engineer", "researcher", "person", "engineer/zendevz", "engineer/kommerz"]) {
+  for (const page of ["index", "founder", "engineer", "researcher", "person", "engineer/zendevz", "engineer/rokomferi"]) {
     const html = readFileSync(built(`${page}.html`), "utf8");
     const found = traps(html);
     check(found.length === 0, `${page}: ${found.length} scroll hook(s) inside an overflow-hidden/auto box, frozen: ${[...new Set(found)].slice(0, 3).join(" ")}`);

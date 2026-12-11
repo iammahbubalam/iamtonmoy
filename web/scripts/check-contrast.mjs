@@ -42,6 +42,7 @@ const pairs = [
   ["brand-deep", "#ffffff", 4.5],
   ["bg", "ink", 4.5],
   ["ink", "accent-soft", 4.5],
+  ["ink", "brand-soft", 4.5],
   ["brand", "bg", 3],
 ];
 for (const theme of ["light", "dark"]) {

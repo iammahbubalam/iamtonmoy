@@ -2,9 +2,10 @@ import { StoryLink } from "@/components/story-link";
 import { Morph } from "@/components/page-transition";
 import { RevealWords, after } from "@/components/reveal-words";
 import { PassArrow } from "@/components/icons";
+import { Odometer } from "@/components/odometer";
 import type { System } from "@/content/profile";
 
-/** Opens a system chapter: back link, name, one line, and three numbers. */
+/** Opens a system chapter: back link, name, one line, and its proof when it has one. */
 export function SystemHead({ s }: { s: System }) {
   const words = s.name.split(" ").length;
   return (
@@ -24,13 +25,19 @@ export function SystemHead({ s }: { s: System }) {
       <p className="intro-rise t-lead mt-4 max-w-[38rem]" style={after(words)}>
         {s.line}
       </p>
-      <ul style={after(words, 90)} className="intro-rise mt-8 grid gap-px overflow-clip rounded-[14px] border border-line bg-line sm:grid-cols-3">
-        {s.metrics.map((m) => (
-          <li key={m} className="bg-surface px-5 py-4 text-[0.9375rem] font-medium">
-            {m}
-          </li>
-        ))}
-      </ul>
+      {s.metrics.length > 0 && (
+        <dl style={after(words, 90)} className="intro-rise mt-8 flex flex-wrap gap-x-12 gap-y-5 border-t border-line pt-6">
+          {s.metrics.map((m) => (
+            <div key={m.label}>
+              <dt className="sr-only">{m.label}</dt>
+              <dd className="t-num text-3xl font-semibold tracking-[-0.025em] md:text-4xl">
+                <Odometer value={m.value} now />
+              </dd>
+              <dd className="t-meta mt-1">{m.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </header>
   );
 }

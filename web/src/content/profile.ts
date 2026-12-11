@@ -12,6 +12,7 @@ export const site = {
   cv: "/md-mahbub-alam-cv.pdf",
   agnos: "https://www.agnosgroup.com/",
   zendevz: "https://zendevz.com/",
+  goowali: "https://goowali.com/",
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/iammahbubalam" },
     { label: "GitHub", href: "https://github.com/iammahbubalam" },
@@ -32,7 +33,6 @@ export type Part = {
   nav: string;
   href: "/founder" | "/engineer" | "/researcher" | "/person";
   lead: string;
-  figure: string;
   items: string[];
   /** `ref` names a Role: the row then opens to that role's detail, and takes its id as an anchor. */
   roles: { title: string; org: string; when: string; current?: boolean; ref?: string }[];
@@ -46,16 +46,15 @@ export const parts: Part[] = [
     title: "The founder",
     nav: "Founder",
     href: "/founder",
-    lead: "Two companies: a studio that builds systems for businesses, and a cloud made from spare machines.",
-    figure: "2 companies",
-    items: ["Agnos Limited", "ZenDevz"],
+    lead: "Three companies: a studio that builds systems for businesses, a decentralized cloud, and a fresh milk business.",
+    items: ["Agnos Limited", "ZenDevz", "Goowali"],
     roles: [
-      { title: "Founder", org: "Agnos Limited", when: "Present", current: true },
+      { title: "Director", org: "Agnos Limited", when: "Present", current: true },
       { title: "Co-founder", org: "ZenDevz", when: "2025 – present", current: true },
+      { title: "Co-founder", org: "Goowali", when: "Present", current: true },
     ],
     proof: [
-      { value: "3,000+", label: "people on ZenDevz" },
-      { value: "7", label: "products live today" },
+      { value: "3,500+", label: "people use ZenDevz today" },
     ],
   },
   {
@@ -65,16 +64,14 @@ export const parts: Part[] = [
     nav: "Engineer",
     href: "/engineer",
     lead: "Backends that hold up under load, money and failure, and the infrastructure underneath them.",
-    figure: "8 systems",
-    items: ["ZenDevz Cloud", "Kommerz", "Vocalis", "Preepify", "Oakebase", "Codex Intelligence", "Sprinklare", "Amardera"],
+    items: ["ZenDevz Cloud", "Oakebase", "Preepify", "Rokomferi"],
     roles: [
-      { title: "Architect", org: "ZenDevz", when: "2025 – present", current: true, ref: "zendevz" },
+      { title: "Cloud infrastructure engineer", org: "ZenDevz", when: "2025 – present", current: true, ref: "zendevz" },
       { title: "Machine learning engineer", org: "Metamorphosis", when: "2025 – 2026", ref: "metamorphosis" },
     ],
     proof: [
-      { value: "10,000", label: "students starting one exam at once" },
-      { value: "6,000+", label: "learners on Vocalis" },
-      { value: "1,715", label: "tests guarding one ledger" },
+      { value: "3,500+", label: "people use ZenDevz today" },
+      { value: "1,715", label: "automated tests guard Oakebase" },
     ],
   },
   {
@@ -84,15 +81,12 @@ export const parts: Part[] = [
     nav: "Researcher",
     href: "/researcher",
     lead: "Where machine learning lets people down: unfair language models, unreliable answers, scarce medical data.",
-    figure: "6 papers",
     items: ["ACL 2026", "AIR 2026", "IJIS 2026", "EAAI 2026", "IEEE TBD 2026", "CAIS 2026"],
     roles: [
       { title: "Research assistant", org: "Institute of Advanced Research, UIU", when: "2025 – 2026", ref: "iar" },
     ],
     proof: [
-      { value: "ACL 2026", label: "co-first author" },
-      { value: "3", label: "published" },
-      { value: "3", label: "under review" },
+      { value: "ACL 2026", label: "co-first author, Findings of ACL" },
     ],
   },
   {
@@ -102,15 +96,14 @@ export const parts: Part[] = [
     nav: "Person",
     href: "/person",
     lead: "Based in Dhaka. Computer science at United International University, class of 2024.",
-    figure: "The full record",
-    items: ["Agnos Limited", "ZenDevz", "Metamorphosis", "Institute of Advanced Research", "UIU, class of 2024"],
+    items: ["Agnos Limited", "ZenDevz", "Goowali", "Metamorphosis", "Institute of Advanced Research", "UIU, class of 2024"],
     roles: [
       { title: "BSc, Computer Science and Engineering", org: "United International University", when: "2024" },
       { title: "Champion, Capstone Project Competition", org: "UIU", when: "2024" },
     ],
     proof: [
-      { value: "2024", label: "graduated" },
-      { value: "4", label: "roles on record" },
+      { value: "Champion", label: "Capstone Project Competition, 2024" },
+      { value: "ACL 2026", label: "undergraduate thesis published" },
     ],
   },
 ];
@@ -124,11 +117,11 @@ export const companies = [
   {
     id: "agnos",
     name: "Agnos Limited",
-    role: "Founder",
+    role: "Director",
     domain: "agnosgroup.com",
     href: site.agnos,
     shot: "agnosgroup",
-    line: "A software engineering and AI studio. A business brings the problem; we scope it, build it and run it.",
+    line: "A limited company in Bangladesh, and a software engineering and AI studio. A business brings the problem; we scope it, build it and run it.",
     points: [
       { title: "Platforms", text: "Commerce engines, ERPs, high-traffic exam systems." },
       { title: "Applied AI", text: "Grounded in your own data, self-hosted where it matters." },
@@ -138,15 +131,29 @@ export const companies = [
   {
     id: "zendevz",
     name: "ZenDevz",
-    role: "Co-founder",
+    role: "Co-founder and cloud infrastructure engineer",
     domain: "zendevz.com",
     href: site.zendevz,
     shot: "zendevz",
-    line: "A cloud made from computers that would otherwise sit idle. Live, with 3,000+ users.",
+    line: "A truly distributed cloud: decentralized, democratized and sovereign, made from computers that would otherwise sit idle. I designed and built the system. Live, and used by 3,500+ people.",
     points: [
       { title: "Contributors", text: "Lend a spare Linux or Mac machine. It becomes cloud capacity." },
       { title: "Customers", text: "Run virtual machines and Kubernetes from a web console." },
       { title: "Security", text: "An encrypted mesh. No contributor opens a single port." },
+    ],
+  },
+  {
+    id: "goowali",
+    name: "Goowali",
+    role: "Co-founder",
+    domain: "goowali.com",
+    href: site.goowali,
+    shot: "goowali",
+    line: "Fresh milk on its own supply chain, from the farm to the door. A sister concern of Agnos Limited.",
+    points: [
+      { title: "Supply chain", text: "Its own, end to end: collection, testing and delivery." },
+      { title: "Fresh milk", text: "Pure cow's milk, collected at dawn, delivered the same morning." },
+      { title: "Agnos group", text: "Runs as a sister concern of Agnos Limited." },
     ],
   },
 ] as const;
@@ -159,22 +166,17 @@ export const projectSteps = [
 
 /* ── Part II: systems ───────────────────────────────────────────── */
 
-export type Group = "platforms" | "commerce" | "ai";
-
-export const groups: { id: Group; title: string }[] = [
-  { id: "platforms", title: "Platforms and infrastructure" },
-  { id: "commerce", title: "Commerce and finance" },
-  { id: "ai", title: "Applied AI" },
-];
+/* Four systems, the complex ones that are his own. Company sites are web design, below. */
 
 export type System = {
   slug: string;
   name: string;
   kind: string;
-  group: Group;
   line: string;
-  figure: string;
-  metrics: string[];
+  /** The one figure shown at the end of its row. Only a proof he stands behind. */
+  figure?: string;
+  /** Proof shown under the title: a value and what it counts. Often none. */
+  metrics: { value: string; label: string }[];
   problem: string;
   built: string[];
   result: string;
@@ -186,11 +188,10 @@ export const systems: System[] = [
   {
     slug: "zendevz",
     name: "ZenDevz Cloud",
-    kind: "Distributed cloud platform",
-    group: "platforms",
+    kind: "Decentralized, sovereign cloud",
     line: "Managed Kubernetes and virtual machines on contributed hardware.",
-    figure: "3,000+ users",
-    metrics: ["3,000+ users", "7 subsystems", "Zero open ports on contributor networks"],
+    figure: "3,500+ users",
+    metrics: [{ value: "3,500+", label: "people use it today" }],
     problem: "",
     built: [],
     result: "",
@@ -198,72 +199,16 @@ export const systems: System[] = [
     shots: ["zendevz"],
   },
   {
-    slug: "kommerz",
-    name: "Kommerz",
-    kind: "Multi-tenant commerce engine",
-    group: "commerce",
-    line: "One commerce core running two live retail brands.",
-    figure: "2 live stores",
-    metrics: ["1 shared core", "2 live storefronts", "New brand = re-skin, not rebuild"],
-    problem:
-      "Every new retail brand meant rebuilding the same backend. A bangle shop and a handbag shop sell different things on identical mechanics.",
-    built: [
-      "A domain-driven Go and PostgreSQL core whose catalogue handles any product type without forking.",
-      "A white-label Next.js storefront with a full admin and CMS, kept fast with Redis and TanStack Query.",
-      "Requirements run directly with both brand owners, turning bespoke builds into one platform.",
-    ],
-    result: "Launching a new brand dropped from a full rebuild to a storefront re-skin. Both brands run on one codebase.",
-    stack: ["Go", "Next.js", "PostgreSQL", "Redis", "TanStack Query"],
-    shots: ["rokomferi", "valancis"],
-  },
-  {
-    slug: "vocalis",
-    name: "Vocalis",
-    kind: "Real-time AI speaking examiner",
-    group: "ai",
-    line: "A self-hosted AI examiner for IELTS and PTE speaking practice.",
-    figure: "6,000+ learners",
-    metrics: ["6,000+ learners", "Self-hosted GPUs", "Resold to coaching centres"],
-    problem:
-      "Mock speaking tests needed one human examiner per student, and per-minute speech APIs were too expensive at scale.",
-    built: [
-      "End-to-end scoring of fluency, pronunciation and vocabulary, with human review for borderline cases.",
-      "The whole speech pipeline self-hosted on NVIDIA GPUs, so student audio stays private and costs stay flat.",
-      "A Go and Redis voice queue that keeps live sessions responsive with thousands practising at once.",
-    ],
-    result: "Sold directly to students and resold to coaching centres as isolated tenants on one platform.",
-    stack: ["Go", "Python", "FastAPI", "Redis", "Faster-Whisper", "Gemini", "Next.js"],
-  },
-  {
-    slug: "preepify",
-    name: "Preepify",
-    kind: "High-concurrency exam platform",
-    group: "platforms",
-    line: "Built for 10,000 students starting the same exam in the same second.",
-    figure: "10,000 concurrent",
-    metrics: ["10,000 simultaneous starts", "Under 15 ms internal latency", "Zero double charges"],
-    problem:
-      "National mock exams unlock at one timestamp. Ten thousand students hit it at once, on mobile networks that drop mid-payment.",
-    built: [
-      "Eight Go services over gRPC, each with the same clean four-layer structure.",
-      "Thundering-herd reads collapsed into one database query, with rate limiting at the gateway.",
-      "Idempotency locks on every submission and payment, so nothing is ever recorded or charged twice.",
-    ],
-    result: "Handles nationwide spikes on a self-hosted two-node cluster, at near-zero cloud cost.",
-    stack: ["Go", "gRPC", "Kong", "PostgreSQL", "Redis", "K3s"],
-  },
-  {
     slug: "oakebase",
     name: "Oakebase",
-    kind: "Financial ERP core",
-    group: "commerce",
-    line: "Double-entry accounting and inventory, guarded by 1,715 automated tests.",
+    kind: "Multi-organization ERP",
+    line: "Purchasing, sales, inventory and double-entry accounting across organizations, guarded by 1,715 automated tests.",
     figure: "1,715 tests",
-    metrics: ["11 enforced modules", "1,715 automated tests", "Ledger exact to 4 decimals"],
+    metrics: [{ value: "1,715", label: "automated tests, run on every commit" }],
     problem:
       "In an ERP, one race between a credit check, a stock reservation and a ledger entry becomes an unexplainable month-end gap.",
     built: [
-      "Purchasing, sales, inventory and accounting as 11 modules with boundaries enforced at compile time.",
+      "Purchasing, sales, inventory and accounting as separate modules, with boundaries enforced at compile time.",
       "Credit checks, stock reservations and ledger postings inside single transactions, with optimistic locking.",
       "Deliberate race tests that prove the trial balance stays at zero under concurrency.",
     ],
@@ -271,71 +216,46 @@ export const systems: System[] = [
     stack: ["Java", "Spring Boot", "PostgreSQL", "Testcontainers", "ArchUnit"],
   },
   {
-    slug: "codex-intelligence",
-    name: "Codex Intelligence",
-    kind: "AI developer tooling",
-    group: "ai",
-    line: "Codebase intelligence that makes AI agents safe for Odoo migrations.",
-    figure: "Under 100 ms",
-    metrics: ["25,000+ files indexed", "612 modules", "Under 100 ms retrieval"],
+    slug: "preepify",
+    name: "Preepify",
+    kind: "High-concurrency exam platform",
+    line: "Built for every student starting the same exam in the same second.",
+    metrics: [],
     problem:
-      "An Odoo partner lost its slowest hours to version migrations, because coding assistants invented APIs they could not see.",
+      "National mock exams unlock at one timestamp. Every student hits it at once, on mobile networks that drop mid-payment.",
     built: [
-      "25,000+ source files across 612 modules parsed into 56,000+ searchable code blocks.",
-      "Hybrid semantic and keyword search in Qdrant that answers in under 100 ms.",
-      "An MCP server that lets Claude Code and similar agents check real behaviour before writing code.",
+      "A Go monorepo of services that talk only over gRPC, each with the same clean four-layer structure.",
+      "Thundering-herd reads collapsed into one database query, with rate limiting at the gateway.",
+      "Idempotency locks on every submission and payment, so nothing is ever recorded or charged twice.",
     ],
-    result: "Repetitive migrations became a grounded, AI-assisted pipeline that client teams use every day.",
-    stack: ["Python", "FastAPI", "Qdrant", "MCP", "Next.js"],
+    result: "Handles nationwide spikes on a self-hosted two-node cluster, at near-zero cloud cost.",
+    stack: ["Go", "gRPC", "Kong", "PostgreSQL", "Redis", "K3s"],
   },
   {
-    slug: "sprinklare",
-    name: "Sprinklare",
-    kind: "Conversational commerce",
-    group: "ai",
-    line: "WhatsApp and Messenger selling, grounded in live stock.",
-    figure: "Chat to order",
-    metrics: ["WhatsApp and Messenger", "Live stock checks", "Automated fulfilment"],
+    slug: "rokomferi",
+    name: "Rokomferi",
+    kind: "E-commerce platform, built from scratch",
+    line: "My own online store, on a commerce engine I wrote from scratch.",
+    metrics: [],
     problem:
-      "Growing shops lose sales in unread messages, and ungrounded chatbots promise discounts or stock that does not exist.",
+      "Whatever a shop sells, the mechanics are the same: a catalogue, orders, inventory, pricing and fulfilment, run by an owner who has no developer on hand.",
     built: [
-      "Intent parsing paired with retrieval over live inventory, so every reply quotes real prices and stock.",
-      "Buyers guided from first question to confirmed order inside the chat.",
-      "Stock, CRM and sales reporting kept in sync through event-driven workflows.",
+      "A domain-driven Go and PostgreSQL core whose catalogue handles any product type without forking.",
+      "A Next.js storefront with a full admin and CMS, kept fast with Redis and TanStack Query.",
+      "Catalogue search on the storefront, shaped with the shop owners who use it.",
     ],
-    result: "Customers go from first message to fulfilled order with no one at the keyboard.",
-    stack: ["Python", "Django", "FastAPI", "Gemini", "n8n", "MongoDB"],
-  },
-  {
-    slug: "amardera",
-    name: "Amardera",
-    kind: "Co-living finance",
-    group: "commerce",
-    line: "Real-time billing for shared housing: rent, utilities and meals.",
-    figure: "Real-time billing",
-    metrics: ["Idempotent billing runs", "Role-based access", "Auditable ledgers"],
-    problem:
-      "Co-living operators split changing rent, utilities and meal costs across dozens of residents. One stale number becomes a dispute.",
-    built: [
-      "A Go backend computing ledgers in real time with idempotent batch writes.",
-      "Google sign-in verified on the server, with fine-grained roles per operator.",
-      "Request tracing and cache invalidation that keep every screen consistent.",
-    ],
-    result: "Billing, roles and reconciliation in one dependable platform.",
-    stack: ["Go", "Gin", "MongoDB", "React Query", "OAuth2"],
+    result: "Live at rokomferi.com, a business I own. The same core also runs a second client's store, re-skinned instead of rebuilt.",
+    stack: ["Go", "Next.js", "PostgreSQL", "Redis", "TanStack Query"],
+    shots: ["rokomferi"],
   },
 ];
 
 export const systemBySlug = (slug: string) => systems.find((s) => s.slug === slug);
 
+/* What he built and runs: the home page's live list. */
 export const liveSites = [
-  { domain: "zendevz.com", shot: "zendevz", what: "Community cloud" },
-  { domain: "rokomferi.com", shot: "rokomferi", what: "Retail on Kommerz" },
-  { domain: "valancis.com", shot: "valancis", what: "Retail on Kommerz" },
-  { domain: "goowali.com", shot: "goowali", what: "Subscription commerce" },
-  { domain: "agnosgroup.com", shot: "agnosgroup", what: "Agnos Limited" },
-  { domain: "deltaflowlab.com", shot: "deltaflowlab", what: "AI product studio" },
-  { domain: "vectordynamic.com", shot: "vectordynamic", what: "Software consultancy" },
+  { domain: "zendevz.com", shot: "zendevz", what: "Decentralized cloud" },
+  { domain: "rokomferi.com", shot: "rokomferi", what: "E-commerce, from scratch" },
 ] as const;
 
 /* ZenDevz Cloud, part by part */
@@ -428,14 +348,36 @@ export const operations = [
   "Least-privilege IAM and managed secrets. No static credentials.",
 ];
 
+/*
+ * Technical skills. `major` is what he builds with most, shown darker; `also` is the rest he has
+ * worked with. Keep major to five or fewer per area, so the weight stays meaningful.
+ */
 export const toolkit = [
-  { area: "Languages", items: ["Go", "Java", "Python", "TypeScript", "SQL"] },
-  { area: "Backend", items: ["Spring Boot", "gRPC", "FastAPI", "Django", "Kafka", "RabbitMQ"] },
-  { area: "Data", items: ["PostgreSQL", "Redis", "MongoDB", "Qdrant"] },
-  { area: "Infrastructure", items: ["AWS", "Kubernetes", "Terraform", "Docker", "KVM", "WireGuard"] },
-  { area: "Delivery", items: ["GitHub Actions", "Prometheus", "Grafana"] },
-  { area: "AI", items: ["PyTorch", "RAG", "MCP", "Faster-Whisper", "scikit-learn"] },
-  { area: "Frontend", items: ["React", "Next.js", "Tailwind CSS"] },
+  { area: "Languages", major: ["Go", "Java", "Python", "TypeScript"], also: ["SQL", "Bash", "JavaScript"] },
+  {
+    area: "Backend",
+    major: ["Spring Boot", "gRPC", "FastAPI", "Kong"],
+    also: ["Gin", "Chi", "Django", "Express.js", "Protocol Buffers", "Kafka", "RabbitMQ"],
+  },
+  {
+    area: "Architecture",
+    major: ["Distributed systems", "Multi-tenancy", "Domain-driven design"],
+    also: ["Microservices", "Modular monolith", "Event-driven", "Clean architecture"],
+  },
+  { area: "Data", major: ["PostgreSQL", "Redis", "MongoDB"], also: ["MySQL", "Qdrant", "Flyway"] },
+  {
+    area: "Cloud and infrastructure",
+    major: ["Kubernetes", "AWS", "Terraform", "Docker", "KVM"],
+    also: ["K3s", "EKS", "Google Cloud", "Linux", "Caddy", "Vercel"],
+  },
+  { area: "Networking and security", major: ["WireGuard", "OAuth2", "JWT"], also: ["Headscale", "mTLS", "OIDC", "RBAC"] },
+  { area: "Delivery and observability", major: ["GitHub Actions", "Prometheus", "Grafana"], also: ["Loki", "Kustomize", "GitOps", "Git"] },
+  {
+    area: "AI and machine learning",
+    major: ["PyTorch", "RAG", "MCP", "Faster-Whisper"],
+    also: ["scikit-learn", "TensorFlow", "Gemini", "OpenAI APIs", "LiveKit", "Twilio", "WebRTC"],
+  },
+  { area: "Frontend", major: ["Next.js", "React", "Tailwind CSS"], also: ["TanStack Query", "HTML5", "CSS3"] },
 ];
 
 /* ── Part III: research ─────────────────────────────────────────── */
@@ -616,7 +558,7 @@ export const roles: Role[] = [
     id: "agnos",
     part: "founder",
     org: "Agnos Limited",
-    title: "Founder",
+    title: "Director",
     when: "Present",
     current: true,
     summary: "Runs client delivery end to end: requirements with owners, architecture, build and operation.",
@@ -629,15 +571,25 @@ export const roles: Role[] = [
     id: "zendevz",
     part: "founder",
     org: "ZenDevz",
-    title: "Co-founder and architect",
+    title: "Co-founder and cloud infrastructure engineer",
     when: "Aug 2025 – present",
     current: true,
-    summary: "Co-founded the company and architected the cloud, from host agent to network.",
+    summary: "Co-founded the company, then designed and built its cloud: distributed, decentralized and sovereign, from host agent to network.",
     highlights: [
       "Wrote zctl, the Go agent that runs VMs on contributed hardware.",
       "Designed the zero-trust network: WireGuard, Headscale, an edge proxy and K3s.",
       "Runs production on AWS with Terraform, CI/CD, Prometheus and Grafana.",
     ],
+  },
+  {
+    id: "goowali",
+    part: "founder",
+    org: "Goowali",
+    title: "Co-founder",
+    when: "Present",
+    current: true,
+    summary: "Co-founded a fresh milk business with its own supply chain, a sister concern of Agnos Limited.",
+    highlights: ["Fresh milk moved on Goowali's own supply chain, from the farm to the door."],
   },
   {
     id: "metamorphosis",
@@ -647,7 +599,7 @@ export const roles: Role[] = [
     when: "Sep 2025 – Mar 2026",
     summary: "AI tooling and production infrastructure for a team that migrates Odoo systems.",
     highlights: [
-      "Built the retrieval system behind Codex Intelligence: under 100 ms across 25,000+ files.",
+      "Built the retrieval system behind Codex Intelligence, which gives coding agents grounded search across a whole Odoo estate.",
       "Built a code assistant and n8n automations that raised team output.",
       "Ran AWS workloads, CI/CD, backups and monitoring.",
     ],
@@ -672,7 +624,7 @@ export const roleHref = (r: Role) => `${partOf(r.part).href}#${r.id}`;
 
 export const bio = [
   "I live and work in Dhaka. I studied Computer Science and Engineering at United International University and graduated in 2024, the year I won its Capstone Project Competition.",
-  "My undergraduate thesis became a paper at ACL 2026. Since then I have worked across research, engineering and two companies of my own.",
+  "My undergraduate thesis became a paper at ACL 2026. Since then I have worked across research and engineering, co-founded ZenDevz and Goowali, and become a director of Agnos Limited.",
 ];
 
 export const education = {
@@ -685,5 +637,5 @@ export const education = {
 export const principles = [
   { title: "Find the rule that cannot break", text: "Then build the system so it cannot be broken.", href: "/engineer/oakebase" },
   { title: "Run what I ship", text: "Operating a system changes how I design it.", href: "/engineer/zendevz" },
-  { title: "Talk to the owner", text: "The best requirements come from the person who pays.", href: "/engineer/kommerz" },
+  { title: "Talk to the owner", text: "The best requirements come from the person who pays.", href: "/engineer/rokomferi" },
 ] as const;

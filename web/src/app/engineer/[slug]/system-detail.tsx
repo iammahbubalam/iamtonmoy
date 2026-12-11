@@ -27,7 +27,7 @@ export async function SystemDetail({ slug }: { slug: string }) {
                 <span className="zoom-frame frame-move block overflow-clip rounded-[8px]">
                   <Image
                     src={shots[k]}
-                    alt={`The ${k}.com storefront, running on ${s.name}`}
+                    alt={`The ${k}.com home page`}
                     placeholder="blur"
                     sizes="(min-width: 640px) 50vw, 100vw"
                     className="aspect-[16/10] w-full object-cover object-top"

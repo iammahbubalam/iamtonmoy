@@ -22,7 +22,7 @@ const title = `${site.name}: ${site.role.toLowerCase()}`;
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: title, template: `%s | ${site.name}` },
-  description: `${intro} Founder of Agnos Limited, co-founder of ZenDevz, co-first author at ACL 2026.`,
+  description: `${intro} Director of Agnos Limited, co-founder of ZenDevz and Goowali, co-first author at ACL 2026.`,
   authors: [{ name: site.fullName, url: site.url }],
   openGraph: { type: "profile", siteName: site.name, locale: "en_US" },
   twitter: { card: "summary_large_image", creator: "@iammahbubalam" },
@@ -50,6 +50,12 @@ const jsonLd = {
   worksFor: [
     { "@type": "Organization", name: "Agnos Limited", url: site.agnos },
     { "@type": "Organization", name: "ZenDevz", url: site.zendevz },
+    {
+      "@type": "Organization",
+      name: "Goowali",
+      url: site.goowali,
+      parentOrganization: { "@type": "Organization", name: "Agnos Limited", url: site.agnos },
+    },
   ],
   sameAs: site.socials.map((s) => s.href),
 };
