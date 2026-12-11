@@ -234,14 +234,10 @@ body {
   }
   .chips .btn {
     width: 100%;
-    padding-inline: 1rem;
-    justify-content: space-between;
+    padding-inline: 0.75rem;
   }
   .chips > .chip-wide {
     grid-column: 1 / -1;
-  }
-  .chips > .chip-wide .btn {
-    justify-content: center;
   }
   @media (min-width: 40rem) {
     .actions {
@@ -330,6 +326,74 @@ body {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: 14px;
+  }
+
+  /*
+   * On a phone the design is centred, not flush left: text centres, and a child that carries its own
+   * max-width centres its box with it. Put it on a block (never a grid), so each child still fills
+   * the column. Reading text inside a panel opts back out where it must stay left.
+   */
+  @media (max-width: 767px) {
+    .center-sm {
+      text-align: center;
+    }
+    .center-sm > * {
+      margin-inline: auto;
+    }
+  }
+
+  /* Profile marks: one round button each, the brand's glyph inside. Six fixed 44px columns that
+     spread edge to edge on a phone (first at the left edge, last at the right) and never wrap;
+     from 768px they sit together at the start. */
+  .social-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 2.75rem));
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .social-link {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    width: 100%;
+    border-radius: 999px;
+    color: var(--color-ink-2);
+    box-shadow: inset 0 0 0 1px var(--color-line-2);
+    transition:
+      background-color var(--dur-hover) var(--ease-arrive),
+      box-shadow var(--dur-hover) var(--ease-arrive),
+      color var(--dur-hover) var(--ease-arrive),
+      translate var(--dur-hover) var(--ease-arrive);
+  }
+  @media (min-width: 768px) {
+    .social-row {
+      justify-content: start;
+    }
+  }
+
+  /* The way back up: a quiet text button, the arrow in a ring that fills when it is pointed at. */
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink-2);
+    transition: color var(--dur-hover) var(--ease-arrive);
+  }
+  .to-top-arrow {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line-2);
+    transition:
+      background-color var(--dur-hover) var(--ease-arrive),
+      box-shadow var(--dur-hover) var(--ease-arrive),
+      color var(--dur-hover) var(--ease-arrive);
+  }
+  .to-top-arrow > svg {
+    transition: translate var(--dur-open) var(--ease-arrive);
   }
 }
 
@@ -683,7 +747,7 @@ details:not(.menu):not([open]) > :not(summary) {
   white-space: nowrap;
 }
 .hero-lead {
-  max-width: 27rem;
+  max-width: 29rem;
   margin-top: 1rem;
   font-size: clamp(1.0625rem, 2.2vw, 1.25rem);
   line-height: 1.55;
@@ -1732,6 +1796,107 @@ button:hover > .theme-icon {
       animation-timeline: --cp;
       animation-range: cover 28% cover 34%;
     }
+
+    /* The footer's profile marks pop in one after another as it arrives. */
+    .social-row .social-link {
+      animation: icon-in var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 5%) entry calc(55% + var(--i, 0) * 5%);
+    }
+
+    /*
+     * Page bodies. Each page's body moves in a way of its own (<main data-page>), as its stage
+     * does (scenes, below). Written for the content only: without scroll timelines it is all simply there.
+     *   home        a product's address types itself into its browser bar; a part's tags pop in
+     *   founder     a company's screen is drawn down like a curtain; the project's steps light in turn
+     *   engineer    the systems open line by line, wiping in from the left; skill areas slide to their labels
+     *   researcher  each paper's venue is stamped on as the paper arrives
+     *   person      the principles are dealt like cards; the profile pills pop in
+     *   system      each point lands with a dot dropping onto its line; the stack's tags pop in
+     *   contact     the steps are joined by a line drawn down; the profile pills pop in
+     */
+    [data-page="home"] .live-url {
+      animation: type-in var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry 25% entry 100%;
+    }
+    [data-page="home"] .chapter-card .tag,
+    [data-page="system"] .tag {
+      animation: tag-pop var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry calc(10% + var(--i, 0) * 7%) entry calc(70% + var(--i, 0) * 7%);
+    }
+
+    [data-page="founder"] .frame-move {
+      animation: curtain var(--ease-scrub) both;
+      animation-timeline: --frame;
+      animation-range: cover 0% cover 40%;
+    }
+    [data-page="founder"] .steps > li {
+      view-timeline: --step block;
+    }
+    [data-page="founder"] .step-bar {
+      animation: bar-fill var(--ease-scrub) both;
+      animation-timeline: --step;
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(70% + var(--i, 0) * 6%);
+    }
+    [data-page="founder"] .step-badge {
+      animation: badge-pop var(--ease-scrub) both;
+      animation-timeline: --step;
+      animation-range: entry calc(10% + var(--i, 0) * 6%) entry calc(80% + var(--i, 0) * 6%);
+    }
+
+    [data-page="engineer"] .panel > li {
+      animation: row-wipe var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    [data-page="engineer"] .skill-row > dt {
+      animation: label-in var(--ease-scrub) both;
+      animation-timeline: --rule;
+      animation-range: cover 4% cover 26%;
+    }
+
+    [data-page="researcher"] .paper {
+      view-timeline: --paper block;
+    }
+    [data-page="researcher"] .venue-stamp {
+      transform-origin: 0 50%;
+      animation: stamp var(--ease-scrub) both;
+      animation-timeline: --paper;
+      animation-range: entry 15% entry 75%;
+    }
+
+    [data-page="person"] .principles [data-reveal] {
+      transform-origin: 50% 100%;
+      animation: deal var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 5%) entry calc(75% + var(--i, 0) * 5%);
+    }
+    [data-page="person"] .chips > li,
+    [data-page="contact"] .chips > li {
+      animation: chip-in var(--ease-scrub) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 4%) entry calc(60% + var(--i, 0) * 4%);
+    }
+
+    [data-page="system"] li:has(> .bullet-dot) {
+      view-timeline: --b block;
+    }
+    [data-page="system"] .bullet-dot {
+      animation: tick-in var(--ease-scrub) both;
+      animation-timeline: --b;
+      animation-range: entry 0% entry 80%;
+    }
+
+    [data-page="contact"] .steps-v > li {
+      view-timeline: --sv block;
+    }
+    [data-page="contact"] .steps-v > li:not(:last-child)::before {
+      animation: line-down var(--ease-scrub) both;
+      animation-timeline: --sv;
+      animation-range: entry 30% cover 30%;
+    }
   }
 
   /*
@@ -1912,6 +2077,11 @@ button:hover > .theme-icon {
     animation-delay: calc(var(--dur-intro) * 1.6);
   }
 
+  /* The contact form: the need you pick gives a small pop, so the choice is felt. */
+  [data-page="contact"] label:has(> input[type="radio"]:checked) {
+    animation: chip-pop var(--dur-open) var(--ease-arrive);
+  }
+
   /*
    * The chapters recede. A card that has stuck steps back as the next one slides over it: it
    * shrinks toward its top edge and dims, along the next card's own view timeline. The timelines are
@@ -1948,6 +2118,43 @@ button:hover > .theme-icon {
       }
     }
   }
+}
+
+/* The steps on the contact page are one timeline: a line runs down from each badge to the next. */
+.steps-v > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(0.875rem - 0.5px);
+  top: 2rem;
+  bottom: -1rem;
+  width: 1px;
+  background: var(--color-line-2);
+  transform-origin: 50% 0;
+}
+
+/* Footer and pointer touches: the profile marks lift and fill, the way back up fills its ring. */
+@media (hover: hover) {
+  .social-link:hover {
+    translate: 0 -3px;
+    background: var(--color-brand);
+    box-shadow: inset 0 0 0 1px var(--color-brand);
+    color: #fff;
+  }
+  .to-top:hover {
+    color: var(--color-ink);
+  }
+  .to-top:hover .to-top-arrow {
+    background: var(--color-ink);
+    box-shadow: none;
+    color: var(--color-bg);
+  }
+  .to-top:hover .to-top-arrow > svg {
+    translate: 0 -2px;
+  }
+}
+.social-link:focus-visible {
+  background: var(--color-brand);
+  color: #fff;
 }
 
 /* Photographs and screenshots are lit for white pages; on the dark page they are eased down a little. */
@@ -2344,6 +2551,103 @@ button:hover > .theme-icon {
     opacity: 0;
     rotate: -90deg;
     scale: 0.6;
+  }
+}
+
+@keyframes tag-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 0.4rem;
+  }
+}
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(0 0 100% 0 round 10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+}
+@keyframes bar-fill {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes badge-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -45deg;
+  }
+}
+@keyframes row-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    translate: -1.5rem 0;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+}
+@keyframes label-in {
+  from {
+    opacity: 0;
+    translate: -1rem 0;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+    rotate: -9deg;
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    rotate: -4deg;
+    translate: 0 2rem;
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    scale: 0;
+    translate: 0 -0.75rem;
+  }
+}
+@keyframes chip-pop {
+  40% {
+    scale: 1.08;
+  }
+}
+@keyframes line-down {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
   }
 }
 

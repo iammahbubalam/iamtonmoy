@@ -22,10 +22,10 @@ export function PaperList({ items }: { items: Paper[] }) {
   return (
     <ul className="panel divide-y divide-line overflow-clip">
       {items.map((p) => (
-        <li key={p.id} id={p.id} data-reveal className="p-5 md:p-6">
+        <li key={p.id} id={p.id} data-reveal className="paper p-5 md:p-6">
           <div className="grid gap-x-8 gap-y-3 md:grid-cols-[9rem_minmax(0,1fr)]">
             <div className="flex flex-wrap items-center gap-2 md:flex-col md:items-start md:gap-1.5">
-              <span className="t-num font-semibold">
+              <span className="venue-stamp t-num font-semibold">
                 {p.venue} {p.year}
               </span>
               <span

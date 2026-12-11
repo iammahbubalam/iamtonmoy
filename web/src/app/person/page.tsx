@@ -11,41 +11,65 @@ import { NextPart } from "@/components/next-part";
 import { Download, PassArrow } from "@/components/icons";
 import { ReadAlong } from "@/components/scroll-text";
 import { Roll } from "@/components/roll";
-import { bio, education, partOf, principles, roleHref, roles, site } from "@/content/profile";
+import { education, partOf, principles, roleHref, roles, site, story, wakatime } from "@/content/profile";
 
 const part = partOf("person");
 
 export const metadata: Metadata = {
   title: "About",
-  description: `${site.name}: ${site.role.toLowerCase()} in Dhaka. Every role with its dates, education, and how I work.`,
+  description: `${site.name}: ${site.role.toLowerCase()}. How it started, every role with its dates, education, and how I work.`,
   alternates: { canonical: part.href },
 };
 
 export default function PersonPage() {
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="person">
         <PartHeader id="person" />
 
         <Section id="story" title="The story">
           <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-            <div className="frame-move overflow-clip rounded-[18px] bg-portrait md:col-span-5">
-              <Image
-                src={portrait}
-                alt={`Portrait of ${site.name}`}
-                placeholder="blur"
-                sizes="(min-width: 768px) 440px, 100vw"
-                className="aspect-[4/5] w-full object-cover object-[50%_30%]"
-              />
+            <div className="md:col-span-5 md:self-start md:sticky md:top-24">
+              <div className="frame-move overflow-clip rounded-[18px] bg-portrait">
+                <Image
+                  src={portrait}
+                  alt={`Portrait of ${site.name}`}
+                  placeholder="blur"
+                  sizes="(min-width: 768px) 440px, 100vw"
+                  className="aspect-[4/5] w-full object-cover object-[50%_30%]"
+                />
+              </div>
             </div>
             <div className="md:col-span-7 md:pt-2">
-              <div className="max-w-[36rem] space-y-5 text-lg leading-relaxed text-ink-2">
-                {bio.map((para) => (
-                  <p key={para}>
+              <div className="max-w-[38rem] space-y-5 text-[1.0625rem] leading-relaxed text-ink-2 md:text-lg">
+                {story.map((para, i) => (
+                  <p
+                    key={para}
+                    data-story
+                    className={
+                      i === 0
+                        ? "t-lead text-ink"
+                        : i === story.length - 1
+                          ? "border-l-2 border-accent pl-4 font-medium text-ink"
+                          : undefined
+                    }
+                  >
                     <ReadAlong text={para} />
                   </p>
                 ))}
               </div>
+
+              <div data-reveal className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6">
+                <a href={wakatime.href} target="_blank" rel="noopener" className="hit inline-flex h-5 shrink-0 items-center">
+                  {/* A live badge from WakaTime (an SVG on their server), so a plain img rather than next/image. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={wakatime.badge} alt={wakatime.alt} height={20} loading="lazy" decoding="async" className="h-5 w-auto" />
+                </a>
+                <p className="t-meta max-w-[24rem]">
+                  Tracked by WakaTime since April 2022. It sees only about half of the time I really spend coding, so the real number is higher.
+                </p>
+              </div>
+
               <div className="actions mt-8">
                 <a href={site.cv} download data-magnetic className="btn btn-primary">
                   <Download />
@@ -93,6 +117,9 @@ export default function PersonPage() {
             <div className="md:col-span-6">
               <p className="font-semibold">{education.degree}</p>
               <p className="mt-1 text-ink-2">{education.school}</p>
+              <address className="t-meta mt-1 not-italic">
+                {`${education.address.street}, ${education.address.city} ${education.address.postalCode}, ${education.address.country}`}
+              </address>
               <p className="t-meta t-num mt-1">Graduated {education.year}</p>
             </div>
             <ul className="space-y-2 md:col-span-6">
@@ -107,7 +134,7 @@ export default function PersonPage() {
         </Section>
 
         <Section id="how" title="How I work">
-          <ul className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
+          <ul className="principles grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
             {principles.map((p, i) => (
               <li key={p.title} className="bg-surface">
                 <StoryLink href={p.href} data-light data-reveal style={{ "--i": i } as CSSProperties} className="group flex h-full flex-col p-6 transition-colors hover:bg-surface-2">
@@ -124,7 +151,7 @@ export default function PersonPage() {
         </Section>
 
         <Section id="elsewhere" title="Elsewhere">
-          <ProfileChips email />
+          <ProfileChips email whatsapp />
         </Section>
 
         <NextPart after="person" />

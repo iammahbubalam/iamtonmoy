@@ -5,24 +5,26 @@ export const site = {
   name: "Mahbub Alam",
   fullName: "Md. Mahbub Alam",
   role: "Founder, engineer and researcher",
-  location: "Dhaka, Bangladesh",
   email: "mdmahbubnirjon@gmail.com",
-  phone: "+880 1726 131573",
-  phoneHref: "+8801726131573",
   cv: "/md-mahbub-alam-cv.pdf",
   agnos: "https://www.agnosgroup.com/",
   zendevz: "https://zendevz.com/",
   goowali: "https://goowali.com/",
+  /** Public profiles; these are also the `sameAs` links in the page's structured data. */
   socials: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/iammahbubalam" },
-    { label: "GitHub", href: "https://github.com/iammahbubalam" },
-    { label: "Google Scholar", href: "https://scholar.google.com/citations?user=a30RowgAAAAJ" },
-    { label: "Facebook", href: "https://www.facebook.com/Iammahbubalam" },
-    { label: "Instagram", href: "https://www.instagram.com/iammahbubalam_/" },
+    { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/iammahbubalam" },
+    { id: "github", label: "GitHub", href: "https://github.com/iammahbubalam" },
+    { id: "scholar", label: "Google Scholar", href: "https://scholar.google.com/citations?user=a30RowgAAAAJ" },
+    { id: "facebook", label: "Facebook", href: "https://www.facebook.com/Iammahbubalam" },
+    { id: "instagram", label: "Instagram", href: "https://www.instagram.com/iammahbubalam_/" },
   ],
+  /** The way to message him directly. It replaces the phone number: a chat link by username. */
+  whatsapp: { id: "whatsapp", label: "WhatsApp", username: "iammamhbubnirjon", href: "https://wa.me/iammamhbubnirjon" },
 } as const;
 
-export const intro = "I build companies, the systems they run on, and the research behind them.";
+export type SocialId = (typeof site.socials)[number]["id"] | typeof site.whatsapp.id;
+
+export const intro = "I help businesses grow with custom software, automation, applied AI and marketing that brings in leads.";
 
 /* ── The four parts ─────────────────────────────────────────────── */
 
@@ -97,7 +99,7 @@ export const parts: Part[] = [
     title: "The person",
     nav: "Person",
     href: "/person",
-    lead: "Based in Dhaka. Computer science at United International University, class of 2024.",
+    lead: "From a first line of JavaScript in 2020 to research, cloud systems and companies.",
     items: ["Agnos Limited", "ZenDevz", "Goowali", "Metamorphosis", "Institute of Advanced Research", "UIU, class of 2024"],
     roles: [
       { title: "BSc, Computer Science and Engineering", org: "United International University", when: "2024" },
@@ -123,7 +125,7 @@ export const companies = [
     domain: "agnosgroup.com",
     href: site.agnos,
     shot: "agnosgroup",
-    line: "A limited company in Bangladesh, and a software engineering and AI studio. A business brings the problem; we scope it, build it and run it.",
+    line: "A limited company, and a software engineering and AI studio. A business brings the problem; we scope it, build it and run it.",
     points: [
       { title: "Platforms", text: "Commerce engines, ERPs, high-traffic exam systems." },
       { title: "Applied AI", text: "Grounded in your own data, self-hosted where it matters." },
@@ -620,16 +622,35 @@ export const roleHref = (r: Role) => `${partOf(r.part).href}#${r.id}`;
 
 /* ── Part IV: the person ────────────────────────────────────────── */
 
-export const bio = [
-  "I live and work in Dhaka. I studied Computer Science and Engineering at United International University and graduated in 2024, the year I won its Capstone Project Competition.",
-  "My undergraduate thesis became a paper at ACL 2026. Since then I have worked across research and engineering, co-founded ZenDevz and Goowali, and become a director of Agnos Limited.",
+/*
+ * The story, told in his own order and as he gave it: business first, code second, research third,
+ * the cloud fourth, and the companies that join them. No place is named; where a university needs
+ * its location, `education.address` carries the address and nothing else does.
+ */
+export const story = [
+  "After my HSC in 2019 I knew what I wanted to be: a businessman. I tried one business after another, and a lot of them failed. That wish has never left me.",
+  "Then Covid shut everything down, and in September 2020 I started learning to program. I began with JavaScript, which is not the easiest first language. After a while I moved to C, because I wanted to understand the fundamentals, not only use them.",
+  "In June 2021 I was admitted to Computer Science and Engineering at United International University. Once the basics were solid I learned Java in depth, and I never really left it. Whatever I explored, whatever I built or maintained, I wrote it in Java, and Spring Boot became my favourite framework. I was never a competitive programmer. From the first day I cared about products: building something that works for a real person.",
+  "In my third year I joined a research group guided by Dr. Sami Azam, a professor at Charles Darwin University. I worked almost eighteen hours a day. I learned machine learning and deep learning properly, then large language models and multimodal ones, image processing, and how a transformer works inside. My undergraduate thesis became a paper at ACL 2026.",
+  "In my last year I fell for Go and cloud native systems, and learned Go in depth. I am a member of a Go community, and there we built ZenDevz to solve the live lab problem its members had. I am one of its co-founders, and I designed the system.",
+  "Through all of it, business never left my mind. In 2026 we founded Agnos Limited, and then Goowali.",
+  "I am not successful yet. I know that. But I am sure I will be one day, inshallah, and I am not quitting. I trust Allah, and Allah is the best of planners.",
 ];
 
 export const education = {
   degree: "BSc, Computer Science and Engineering",
-  school: "United International University, Dhaka",
+  school: "United International University",
+  /** The university's own address, given once, here. */
+  address: { street: "United City, Madani Avenue, Badda", city: "Dhaka", postalCode: "1212", country: "Bangladesh" },
   year: "2024",
   details: ["GPA 3.62 of 4.00", "Champion, Capstone Project Competition 2024", "Thesis published at Findings of ACL 2026"],
+};
+
+/** WakaTime: coding time since April 2022. It only counts part of the time he actually writes code. */
+export const wakatime = {
+  href: "https://wakatime.com/@747764c1-1812-4199-a3fb-25cb1b7500ce",
+  badge: "https://wakatime.com/badge/user/747764c1-1812-4199-a3fb-25cb1b7500ce.svg",
+  alt: "Total time coded since Apr 17 2022",
 };
 
 export const principles = [

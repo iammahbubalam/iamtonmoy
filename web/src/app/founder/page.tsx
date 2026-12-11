@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default function FounderPage() {
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="founder">
         <PartHeader id="founder" />
 
         <Section id="companies" title="Companies">
@@ -84,11 +84,12 @@ export default function FounderPage() {
         </Section>
 
         <Section id="how" title="How a project starts" meta="Briefs go to Agnos Limited. I read every one myself.">
-          <ol className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
+          <ol className="steps grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
             {projectSteps.map((s, i) => (
-              <li key={s.title} className="bg-surface p-6">
-                <div data-reveal style={{ "--i": i } as CSSProperties}>
-                  <span className="t-num grid size-7 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-accent">
+              <li key={s.title} className="relative bg-surface p-6" style={{ "--i": i } as CSSProperties}>
+                <span aria-hidden="true" className="step-bar absolute inset-x-0 top-0 h-0.5 bg-brand" />
+                <div data-reveal>
+                  <span className="step-badge t-num grid size-7 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-accent">
                     {i + 1}
                   </span>
                   <p className="mt-4 font-medium">{s.title}</p>

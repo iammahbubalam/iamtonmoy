@@ -35,11 +35,11 @@ export default function ResearcherPage() {
 
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="researcher">
         <PartHeader id="researcher" />
 
         <Section id="areas" title="Research areas">
-          <ul className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
+          <ul className="areas grid gap-px overflow-clip rounded-[14px] border border-line bg-line md:grid-cols-3">
             {themes.map((t, i) => (
               <li key={t.title} className="bg-surface p-6">
                 <div data-reveal style={{ "--i": i } as CSSProperties}>

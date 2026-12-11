@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PointerLight } from "@/components/pointer-light";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { intro, site } from "@/content/profile";
+import { education, intro, site } from "@/content/profile";
 import { themeColors, themeScript } from "@/lib/theme";
 import { introScript } from "@/lib/motion";
 import "lenis/dist/lenis.css";
@@ -45,8 +45,17 @@ const jsonLd = {
   url: site.url,
   email: site.email,
   jobTitle: site.role,
-  address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "United International University" },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: education.school,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: education.address.street,
+      addressLocality: education.address.city,
+      postalCode: education.address.postalCode,
+      addressCountry: "BD",
+    },
+  },
   worksFor: [
     { "@type": "Organization", name: "Agnos Limited", url: site.agnos },
     { "@type": "Organization", name: "ZenDevz", url: site.zendevz },

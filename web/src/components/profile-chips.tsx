@@ -1,12 +1,18 @@
-import { PassArrow } from "@/components/icons";
-import { site } from "@/content/profile";
+import type { CSSProperties } from "react";
+import { site, type SocialId } from "@/content/profile";
+import { SocialIcon } from "@/components/social-icons";
+
+/* The longest name does not fit two to a row on the narrowest phone beside its icon. */
+const short: Partial<Record<SocialId, string>> = { scholar: "Scholar" };
 
 /**
- * Where else to find him, as pills. On a phone they sit in an even two-column grid (globals.css
- * .chips), the email across both and an odd last profile across both too, so no row ends ragged.
+ * Where else to find him, as pills with the brand mark. On a phone they sit in an even two-column
+ * grid (globals.css .chips), the email across both and an odd last profile across both too, so no
+ * row ends ragged.
  */
-export function ProfileChips({ email = false }: { email?: boolean }) {
-  const last = site.socials.length - 1;
+export function ProfileChips({ email = false, whatsapp = false }: { email?: boolean; whatsapp?: boolean }) {
+  const items = whatsapp ? [...site.socials, site.whatsapp] : site.socials;
+  const last = items.length - 1;
   return (
     <ul className="chips">
       {email && (
@@ -16,11 +22,16 @@ export function ProfileChips({ email = false }: { email?: boolean }) {
           </a>
         </li>
       )}
-      {site.socials.map((s, i) => (
-        <li key={s.label} className={i === last && site.socials.length % 2 === 1 ? "chip-wide" : undefined}>
-          <a href={s.href} target="_blank" rel="noopener me" className="btn btn-secondary">
-            {s.label}
-            <PassArrow to="up-right" className="size-3.5" />
+      {items.map((s, i) => (
+        <li key={s.id} className={i === last && items.length % 2 === 1 ? "chip-wide" : undefined} style={{ "--i": i } as CSSProperties}>
+          <a
+            href={s.href}
+            target="_blank"
+            rel={s.id === "whatsapp" ? "noopener" : "noopener me"}
+            className="btn btn-secondary"
+          >
+            <SocialIcon id={s.id} className="size-4" />
+            {short[s.id] ?? s.label}
           </a>
         </li>
       ))}

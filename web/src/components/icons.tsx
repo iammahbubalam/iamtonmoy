@@ -27,6 +27,12 @@ export const ArrowLeft = ({ className = "size-4" }: P) => (
   </svg>
 );
 
+export const ArrowUp = ({ className = "size-4" }: P) => (
+  <svg viewBox="0 0 16 16" className={className} {...base}>
+    <path d="M8 13V3M4 7l4-4 4 4" />
+  </svg>
+);
+
 export const Chevron = ({ className = "size-4" }: P) => (
   <svg viewBox="0 0 16 16" className={`chev ${className}`} {...base}>
     <path d="M4 6l4 4 4-4" />

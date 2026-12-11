@@ -117,7 +117,7 @@ check(tokenBlock?.body.includes("--ease-scrub:"), "globals.css: motion token --e
 const scrollRules = calm.flatMap((b) =>
   [...b.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /animation-timeline:/.test(body)).map(([, sel]) => sel.trim()),
 );
-const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy", ".chapter-art"];
+const hooks = [".sw-word", "[data-reveal]", ".rule::", ".frame-move img", ".ra-word", ".dg-scrub .dg-node", ".dg-scrub .dg-edge", ".cta-band", ".trace", ".hero-copy", ".chapter-art", ".social-row", ".live-url", ".step-bar", ".step-badge", ".venue-stamp", ".bullet-dot", ".steps-v", ".principles", ".skill-row > dt"];
 for (const h of hooks) {
   check(scrollRules.some((s) => s.includes(h)), `globals.css: no scroll-linked rule for ${h}`);
 }
@@ -279,6 +279,61 @@ check(/\.hero-copy\s*\{[^}]*container-type:\s*inline-size/.test(css), ".hero-cop
     check(inside(m.index, calm) || /\[data-intro\]/.test(m[1]), `scene animation outside prefers-reduced-motion: no-preference: ${m[1].trim()}`);
   }
   check(/\.chap-mail[^{]*\{[^}]*display:\s*none/.test(reducedBody), "reduced motion: the contact drawing's traffic (.chap-mail) must be hidden");
+}
+
+// The one centred composition (the home hero) uses .center-sm below 768px: text centres and boxes that
+// carry a max-width centre with auto margins. Everything else keeps its left edge.
+{
+  const layer = blocks(css, /@layer\s+components\s*(?=\{)/g).map((b) => b.body).join("\n");
+  const phone = blocks(layer, /@media\s*\(max-width:\s*767px\)\s*(?=\{)/g).map((b) => b.body).join("\n");
+  check(/\.center-sm\s*\{[^}]*text-align:\s*center/.test(phone), ".center-sm must centre text below 768px, inside @layer components");
+  check(/\.center-sm\s*>\s*[^{]*\{[^}]*margin-inline:\s*auto/.test(phone), ".center-sm children must centre their own box (margin-inline: auto)");
+  // The footer's profile marks span the width on a phone (first at the left edge, last at the right), then sit left from 768px.
+  check(/\.social-row\s*\{[^}]*justify-content:\s*space-between/.test(layer), ".social-row must spread across the width on a phone (justify-content: space-between)");
+  check(/@media\s*\(min-width:\s*768px\)\s*\{\s*\.social-row\s*\{[^}]*justify-content:\s*start/.test(layer), ".social-row must sit at the start from 768px up");
+  // The contact steps are one left-aligned timeline at every width: the line runs down from each badge.
+  check(!/\.steps-v\s*>\s*li:not\(:last-child\)::before\s*\{[^}]*left:\s*50%/.test(css), ".steps-v connector must run from the badge, not down the middle");
+}
+
+// Page bodies move in their own ways, too. <main data-page="X"> names the page; each page's body has
+// rules of its own, with a keyframe no other page uses. All inside the opt-in block, and any
+// scroll-linked one needs animation-timeline support (the content is simply there without it).
+{
+  const pages = ["home", "founder", "engineer", "researcher", "person", "system", "contact"];
+  const words = new Set(["linear", "infinite", "both", "backwards", "forwards", "alternate", "alternate-reverse", "normal", "none", "ease", "reverse", "running", "paused"]);
+  const named = {};
+  for (const page of pages) {
+    const names = new Set();
+    for (const m of css.matchAll(new RegExp(`([^{}]*\\[data-page="${page}"\\][^{}]*)\\{([^{}]*)\\}`, "g"))) {
+      check(inside(m.index, calm) || !/animation/.test(m[2]), `[data-page="${page}"] animates outside prefers-reduced-motion: no-preference: ${m[1].trim()}`);
+      for (const [, v] of m[2].matchAll(/(?:^|[;\s])animation(?:-name)?\s*:\s*([^;]+)/g)) {
+        for (const part of v.split(/,(?![^()]*\))/)) {
+          const tok = part.trim().split(/\s+(?![^()]*\))/).find((t) => /^[a-z][\w-]*$/.test(t) && !words.has(t));
+          if (tok) names.add(tok);
+        }
+      }
+    }
+    named[page] = names;
+    check(names.size > 0, `globals.css: the "${page}" page body has no animation of its own ([data-page="${page}"] …)`);
+  }
+  for (const page of pages) {
+    const others = new Set(pages.filter((p) => p !== page).flatMap((p) => [...named[p]]));
+    check([...named[page]].some((n) => !others.has(n)), `globals.css: the "${page}" page body reuses only keyframes other pages use; each page needs one of its own`);
+    for (const n of named[page]) check(keyframes.some((k) => k.head === `@keyframes ${n}`), `globals.css: the "${page}" page runs @keyframes ${n}, which is not defined`);
+  }
+  // Scroll-driven body rules wait for support.
+  const supportsView = blocks(css, /@supports\s*\(animation-timeline:\s*view\(\)\)[^{]*(?=\{)/g);
+  for (const m of css.matchAll(/([^{}]*\[data-page="[^"]*"\][^{}]*)\{([^{}]*animation-timeline[^{}]*)\}/g)) {
+    check(supportsView.some((b) => m.index > b.start && m.index < b.end), `[data-page] scroll-linked rule outside @supports (animation-timeline: view()): ${m[1].trim()}`);
+  }
+}
+
+// The footer's small touches answer a mouse or trackpad: icons lift, the back-to-top arrow rises.
+{
+  const hover = blocks(css, /@media\s*\(hover:\s*hover\)\s*(?=\{)/g).map((b) => b.body).join("\n");
+  check(/\.social-link/.test(hover), "footer: .social-link needs a hover/focus response inside (hover: hover)");
+  check(/\.to-top/.test(hover), "footer: .to-top needs a hover response inside (hover: hover)");
+  check(/\.footer-icons\s+\.social-link/.test(css) || /\.social-row\s+\.social-link/.test(css), "footer: the icon row's links share one class system (.social-link)");
 }
 
 // The chapters recede: as the next card slides over a stuck one, the stuck one steps back (scale and

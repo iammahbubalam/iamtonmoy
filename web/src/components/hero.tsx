@@ -36,7 +36,7 @@ export function Hero() {
         <HeroCircuit />
       </div>
 
-      <div className="hero-copy relative z-10 -mt-12 pb-8 lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:self-center lg:pb-16">
+      <div className="hero-copy center-sm relative z-10 -mt-12 pb-8 lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:self-center lg:pb-16">
         <h1 className="hero-name">
           <RevealWords text={site.name} />
         </h1>

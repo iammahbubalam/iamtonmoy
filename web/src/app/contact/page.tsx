@@ -4,6 +4,7 @@ import { RevealWords, after } from "@/components/reveal-words";
 import { ContactForm } from "@/components/contact-form";
 import { ContactArt } from "@/components/chapter-art";
 import { ProfileChips } from "@/components/profile-chips";
+import { SocialIcon } from "@/components/social-icons";
 import { projectSteps, site } from "@/content/profile";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="contact">
         <header className="wrap pb-10 pt-3 md:pb-14">
           <div
             data-scene="contact"
@@ -43,10 +44,10 @@ export default function ContactPage() {
           <aside className="space-y-8 lg:col-span-5">
             <div>
               <h2 className="t-h3">What happens next</h2>
-              <ol className="mt-4 space-y-4">
+              <ol className="steps-v mt-4 space-y-4">
                 {projectSteps.map((s, i) => (
-                  <li key={s.title} className="flex gap-4">
-                    <span className="t-num grid size-7 flex-none place-items-center rounded-full bg-brand-soft text-sm font-semibold text-accent">
+                  <li key={s.title} className="relative flex gap-4">
+                    <span className="t-num relative grid size-7 flex-none place-items-center rounded-full bg-brand-soft text-sm font-semibold text-accent">
                       {i + 1}
                     </span>
                     <span>
@@ -60,24 +61,21 @@ export default function ContactPage() {
 
             <div className="border-t border-line pt-8">
               <h2 className="t-h3">Or reach me directly</h2>
-              <ul className="mt-4 space-y-3 text-[0.9375rem]">
-                <li>
-                  <a href={`mailto:${site.email}`} className="link hit">
-                    {site.email}
-                  </a>
-                </li>
-                <li>
-                  <a href={`tel:${site.phoneHref}`} className="link hit">
-                    {site.phone}
-                  </a>
-                </li>
-              </ul>
-              <div className="mt-4">
+              <div className="actions mt-4">
+                <a href={`mailto:${site.email}`} className="btn btn-secondary">
+                  {site.email}
+                </a>
+                <a href={site.whatsapp.href} target="_blank" rel="noopener" className="btn btn-primary">
+                  <SocialIcon id="whatsapp" className="size-4" />
+                  Message on WhatsApp
+                </a>
+              </div>
+              <div className="mt-3">
                 <ProfileChips />
               </div>
               <p className="t-meta mt-5">
                 Projects are delivered through{" "}
-                <a href={site.agnos} target="_blank" rel="noopener" className="link">
+                <a href={site.agnos} target="_blank" rel="noopener" className="link hit">
                   Agnos Limited
                 </a>
                 .

@@ -149,7 +149,7 @@ for (const route of ["/", "/founder", "/engineer", "/researcher", "/person", "/c
 // Oakebase's test count. Every other statistic stays out. Dates, GPA and step markers are not proof.
 {
   // Tags become spaces, so numbers in neighbouring elements (a tag, a drawing's year) are not read as one.
-  const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
+  const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<address[\s\S]*?<\/address>/g, "").replace(/<[^>]+>/g, " ");
   const allowed = new Set(["3,500+", "1,715", "539", "1,176", "3.62", "4.00"]);
   const pages = ["/", "/founder", "/engineer", "/engineer/zendevz", "/engineer/oakebase", "/engineer/preepify", "/engineer/rokomferi", "/person"];
   for (const route of pages) {
@@ -180,6 +180,13 @@ for (const route of ["/", "/founder", "/engineer", "/researcher", "/person", "/c
   if (!/co-founder and system designer/i.test(said)) failures.push("home hero: he is the co-founder and system designer of ZenDevz");
   if (/Co-founded the company and designed its cloud/.test(said)) failures.push("home hero: ZenDevz is the platform itself, not a company that has one");
   if (/>Now<|Based in|Goowali|Agnos/.test(hero)) failures.push("home hero: one company, no status or city block");
+  // The line under the roles says what he does for a business, in one sentence.
+  const lead = hero.match(/<p class="[^"]*\bhero-lead\b[^"]*"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
+  const leadText = visible(lead).replace(/\s+/g, " ").trim();
+  if (!/^I help businesses grow\b/.test(leadText)) failures.push(`home hero: the lead must say what he does for a business ("I help businesses grow …"); reads "${leadText}"`);
+  for (const w of ["software", "automation", "AI", "leads"]) if (!leadText.includes(w)) failures.push(`home hero: the lead must mention ${w}`);
+  if ((leadText.match(/[.!?]/g) ?? []).length !== 1 || !/[.]$/.test(leadText)) failures.push("home hero: the lead is one sentence");
+  if (/I build companies/.test(visible(home3))) failures.push("home: the old line (I build companies …) is replaced");
 }
 
 // The home page is staged: a dark stage hero with the portrait in an arch and his three roles
@@ -351,6 +358,126 @@ for (const file of await walk(root)) {
   if (all === 0 || whole !== all) failures.push(`researcher: his name in an author list must not wrap (whitespace-nowrap); ${all - whole} of ${all} do not`);
   const foot = footer.match(/<p class="([^"]*)"/)?.[1] ?? "";
   if (!/whitespace-nowrap/.test(foot)) failures.push("footer: the name must not wrap (whitespace-nowrap)");
+}
+
+// WhatsApp replaces the phone number: no number and no tel: link anywhere, and his chat link on the
+// pages where a visitor looks for a way to reach him (contact, person, and the footer on every page).
+{
+  const wa = "https://wa.me/iammamhbubnirjon";
+  const routes = ["/", "/founder", "/engineer", "/researcher", "/person", "/contact", "/engineer/zendevz", "/engineer/oakebase", "/engineer/preepify", "/engineer/rokomferi"];
+  for (const r of routes) {
+    const raw = await html(r);
+    if (/href="tel:|\+880|1726\s?131573|"telephone"/.test(raw)) failures.push(`${r}: the phone number must be gone; WhatsApp replaces it`);
+    if (!raw.includes(`href="${wa}"`)) failures.push(`${r}: no WhatsApp link (${wa})`);
+  }
+  const contact = await html("/contact");
+  const tag = contact.match(/<a[^>]*href="https:\/\/wa\.me\/iammamhbubnirjon"[^>]*>/)?.[0] ?? "";
+  if (!/target="_blank"/.test(tag) || !/rel="noopener/.test(tag)) failures.push("contact: the WhatsApp link opens in a new tab with rel=noopener");
+}
+
+// Social links carry their brand mark. Icon-only links (the footer row) name themselves with aria-label.
+{
+  const names = ["LinkedIn", "GitHub", "Google Scholar", "Facebook", "Instagram", "WhatsApp"];
+  const footer = (await html("/")).match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+  const row = footer.match(/<ul[^>]*aria-label="Social profiles"[^>]*>[\s\S]*?<\/ul>/)?.[0] ?? "";
+  if (!row) failures.push('footer: no social icon row (<ul aria-label="Social profiles">)');
+  for (const n of names) {
+    const a = row.match(new RegExp(`<a[^>]*aria-label="${n}"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? "";
+    if (!a) failures.push(`footer: no icon link named ${n}`);
+    else if (!/<svg[^>]*social-icon/.test(a)) failures.push(`footer: the ${n} link has no icon`);
+  }
+  for (const route of ["/person", "/contact"]) {
+    const main = ((await html(route)).match(/<main[\s\S]*<\/main>/)?.[0] ?? "").replace(/<script[\s\S]*?<\/script>/g, "");
+    const icons = (main.match(/<svg[^>]*social-icon/g) ?? []).length;
+    if (icons < 5) failures.push(`${route}: social links need their icons (${icons} found, want 5 or more)`);
+  }
+}
+
+// The footer is built like a site's: who he is, a way to reach him, the story's pages, the profiles as
+// icons, and a closing bar with the year and a way back up. It never names a place.
+{
+  const footer = (await html("/")).match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+  const text = visible(footer).replace(/\s+/g, " ");
+  if (!/aria-label="Footer"/.test(footer)) failures.push("footer: the page links need their own <nav aria-label=\"Footer\">");
+  if (!/mailto:mdmahbubnirjon@gmail\.com/.test(footer)) failures.push("footer: the email link is missing");
+  if (!/href="\/md-mahbub-alam-cv\.pdf"[^>]*download|download[^>]*href="\/md-mahbub-alam-cv\.pdf"/.test(footer)) failures.push("footer: the CV download is missing");
+  if (!/Start a project/.test(text)) failures.push("footer: a Start a project link is missing");
+  if (!/Back to top/.test(footer)) failures.push("footer: a Back to top control is missing");
+  if (!/&copy;|©/.test(footer) || !/2026/.test(text)) failures.push("footer: the copyright line is missing");
+  if (!/Agnos Limited/.test(text)) failures.push("footer: say that projects run through Agnos Limited");
+  // Left-aligned on a phone, like the rest of the page; the bottom bar is one row, the year left and the way up right.
+  if (/center-sm|text-center/.test(footer)) failures.push("footer: text sits on the left edge on a phone, not centred");
+  const bar = footer.match(/<div class="wrap flex[^"]*"/)?.[0] ?? "";
+  if (!/justify-between/.test(bar) || /flex-col/.test(bar)) failures.push("footer: the bottom bar is one row (year left, Back to top right) on a phone");
+}
+
+// Every page names its own body (data-page on <main>), so its body moves in its own way.
+{
+  const pages = {
+    "/": "home", "/founder": "founder", "/engineer": "engineer", "/researcher": "researcher", "/person": "person", "/contact": "contact",
+    "/engineer/zendevz": "system", "/engineer/oakebase": "system", "/engineer/preepify": "system", "/engineer/rokomferi": "system",
+  };
+  for (const [route, page] of Object.entries(pages)) {
+    // A page that streams has a loading <main> first; the real one is the one with the page name.
+    const mains = [...(await html(route)).matchAll(/<main[^>]*>/g)].map((m) => m[0]);
+    if (!mains.some((m) => m.includes(`data-page="${page}"`))) failures.push(`${route}: <main> must carry data-page="${page}"`);
+  }
+}
+
+// Alignment is chosen per place. Text (headings, leads, lists, cards, papers, forms, the footer) sits on one
+// left edge at every width, so a reader's eye has one line to follow. Only the home hero, one self-contained
+// composition (portrait, name, role, a short line, two buttons), centres on a phone. Nothing else may.
+{
+  const routes = ["/", "/founder", "/engineer", "/researcher", "/person", "/contact", "/engineer/zendevz", "/engineer/oakebase", "/engineer/preepify", "/engineer/rokomferi"];
+  for (const r of routes) {
+    const body = ((await html(r)).match(/<main[\s\S]*<\/main>/g)?.pop() ?? "").replace(/<script[\s\S]*?<\/script>/g, "");
+    const centred = (body.match(/class="[^"]*(?:center-sm|text-center)[^"]*"/g) ?? []);
+    const allowed = r === "/" ? 1 : 0;
+    if (centred.length !== allowed) failures.push(`${r}: ${centred.length} centred block(s) in the page body, want ${allowed}${r === "/" ? " (the hero copy)" : ""}`);
+    if (r === "/" && centred[0] && !/hero-copy/.test(centred[0])) failures.push("/: the one centred block is the hero copy");
+  }
+}
+
+// No place is named in the copy. Where a university needs its location, its address is given once, as an
+// <address> in the education block, and nowhere else (the person's own JSON-LD carries no address either).
+{
+  const routes = ["/", "/founder", "/engineer", "/researcher", "/person", "/contact", "/engineer/zendevz", "/engineer/oakebase", "/engineer/preepify", "/engineer/rokomferi"];
+  for (const r of routes) {
+    const raw = await html(r);
+    const bare = raw.replace(/<address[\s\S]*?<\/address>/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
+    const place = bare.match(/Dhaka|Bangladesh\w*|Bengal\w*/);
+    if (place) failures.push(`${r}: names a place ("${place[0]}"); only the university's address may`);
+  }
+  const person = await html("/person");
+  const addr = person.match(/<address[^>]*>([\s\S]*?)<\/address>/)?.[1] ?? "";
+  if (visible(addr).replace(/\s+/g, " ").trim() !== "United City, Madani Avenue, Badda, Dhaka 1212, Bangladesh") failures.push("person: the education block needs the university's address (United City, Madani Avenue, Badda, Dhaka 1212, Bangladesh) in an <address>");
+  const ld = JSON.parse((await html("/")).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "{}");
+  if (ld.address) failures.push("JSON-LD: the person carries no address");
+  if (!ld.alumniOf?.address?.streetAddress) failures.push("JSON-LD: the university carries its address");
+}
+
+// The person page tells the story in his own order and carries his WakaTime badge, with the caveat that
+// it counts only part of what he has written.
+{
+  const person = await html("/person");
+  const story = (person.match(/<section[^>]*id="story"[\s\S]*?<\/section>/)?.[0] ?? "").replace(/<script[\s\S]*?<\/script>/g, "");
+  const paras = [...story.matchAll(/<p\b[^>]*data-story[^>]*>([\s\S]*?)<\/p>/g)].map((m) => visible(m[1]).replace(/\s+/g, " ").trim());
+  if (paras.length < 6) failures.push(`person: the story is ${paras.length} paragraph(s); tell it in at least 6 (data-story)`);
+  const words = paras.join(" ").split(/\s+/).filter(Boolean).length;
+  if (words < 280 || words > 520) failures.push(`person: the story runs ${words} words; keep it between 280 and 520`);
+  const text = paras.join(" ");
+  const order = ["businessman", "September 2020", "JavaScript", "moved to C", "June 2021", "United International University", "Java", "Spring Boot", "Sami Azam", "Charles Darwin University", "machine learning", "Go", "ZenDevz", "Agnos", "Goowali", "inshallah", "Allah"];
+  let at = -1;
+  for (const k of order) {
+    const i = text.indexOf(k, Math.max(at, 0));
+    if (i < 0) failures.push(`person story: missing or out of order: "${k}"`);
+    else at = i;
+  }
+  if (/hire me|passionate|journey|tapestry/i.test(text)) failures.push("person story: reads like a template (hire me / passionate / journey)");
+  const wk = person.match(/<a[^>]*href="https:\/\/wakatime\.com\/@747764c1-1812-4199-a3fb-25cb1b7500ce"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+  if (!wk) failures.push("person: the WakaTime link is missing");
+  else if (!/<img[^>]*src="https:\/\/wakatime\.com\/badge\/user\/747764c1-1812-4199-a3fb-25cb1b7500ce\.svg"[^>]*alt="Total time coded since Apr 17 2022"/.test(wk) && !/<img[^>]*alt="Total time coded since Apr 17 2022"[^>]*src="https:\/\/wakatime\.com\/badge\/user\/747764c1-1812-4199-a3fb-25cb1b7500ce\.svg"/.test(wk)) failures.push("person: the WakaTime badge image or its alt text is wrong");
+  if (!/about half/i.test(visible(person))) failures.push("person: say the WakaTime total is only about half of the real time");
 }
 
 if (failures.length) {

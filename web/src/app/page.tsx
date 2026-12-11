@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="home">
         <Hero />
         <LiveShowcase />
         <Chapters />

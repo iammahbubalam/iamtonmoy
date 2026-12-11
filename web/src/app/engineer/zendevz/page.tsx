@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function ZendevzPage() {
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="system">
         <div aria-hidden="true" className="read-progress" />
         <SystemHead s={s} />
 
@@ -75,7 +75,7 @@ export default function ZendevzPage() {
             <ul className="panel divide-y divide-line md:col-span-7">
               {operations.map((o) => (
                 <li key={o} data-reveal className="flex gap-3 p-5 text-[0.9375rem] md:px-6">
-                  <span aria-hidden="true" className="mt-[0.6rem] size-1.5 flex-none rounded-full bg-brand" />
+                  <span aria-hidden="true" className="bullet-dot mt-[0.6rem] size-1.5 flex-none rounded-full bg-brand" />
                   {o}
                 </li>
               ))}

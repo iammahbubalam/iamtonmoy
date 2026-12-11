@@ -1,5 +1,6 @@
 "use cache";
 
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageTransition } from "@/components/page-transition";
@@ -16,7 +17,7 @@ export async function SystemDetail({ slug }: { slug: string }) {
 
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" data-page="system">
         <div aria-hidden="true" className="read-progress" />
         <SystemHead s={s} />
 
@@ -50,10 +51,10 @@ export async function SystemDetail({ slug }: { slug: string }) {
             </p>
 
             <h2 className="t-h3 md:col-span-4">What I built</h2>
-            <ul className="space-y-3 md:col-span-8">
+            <ul className="built space-y-3 md:col-span-8">
               {s.built.map((b) => (
                 <li key={b} data-reveal className="flex gap-4 text-[1.0625rem] leading-relaxed">
-                  <span aria-hidden="true" className="mt-[0.7rem] size-1.5 flex-none rounded-full bg-brand" />
+                  <span aria-hidden="true" className="bullet-dot mt-[0.7rem] size-1.5 flex-none rounded-full bg-brand" />
                   {b}
                 </li>
               ))}
@@ -64,8 +65,8 @@ export async function SystemDetail({ slug }: { slug: string }) {
 
             <h2 className="t-h3 md:col-span-4">Built with</h2>
             <ul className="flex flex-wrap gap-1.5 md:col-span-8">
-              {s.stack.map((t) => (
-                <li key={t} className="tag">
+              {s.stack.map((t, i) => (
+                <li key={t} className="tag" style={{ "--i": i } as CSSProperties}>
                   {t}
                 </li>
               ))}
